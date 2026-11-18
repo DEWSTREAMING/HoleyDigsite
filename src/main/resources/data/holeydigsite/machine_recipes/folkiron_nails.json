@@ -1,0 +1,13 @@
+{
+  "machine": "holeydigsite:press",
+  "mode": "nails",
+  "ingredient": {
+    "item": "holeydigsite:folkiron_ingot",
+    "count": 1
+  },
+  "result": {
+    "item": "holeydigsite:folkiron_nail",
+    "count": 8
+  },
+  "ticks": 100
+}

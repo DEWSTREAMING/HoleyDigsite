@@ -83,6 +83,27 @@ public final class CrateDefs {
             return total <= 0 ? 0 : 100.0 * Math.max(0, odds.getOrDefault(rarity, 0.0)) / total;
         }
 
+        /**
+         * The tier as found in a Gold Rush: epic and legendary (when the crate has one) chances multiplied, common gives up the
+         * difference (never below nothing).
+         */
+        public CrateTier rushed(double epicMultiplier, double legendaryMultiplier) {
+            Map<String, Double> o = new LinkedHashMap<>(odds);
+            double extra = 0;
+            if (o.getOrDefault("epic", 0.0) > 0) {
+                double v = o.get("epic") * epicMultiplier;
+                extra += v - o.get("epic");
+                o.put("epic", v);
+            }
+            if (o.getOrDefault("legendary", 0.0) > 0) {
+                double v = o.get("legendary") * legendaryMultiplier;
+                extra += v - o.get("legendary");
+                o.put("legendary", v);
+            }
+            o.put("common", Math.max(0, o.getOrDefault("common", 0.0) - extra));
+            return new CrateTier(id, name, look, old, Map.copyOf(o), finds, site, pools);
+        }
+
         /** One in N for a find source (pan, sluice, drill, shovel), 0 if crates are not found there. */
         public int findOneIn(String source) {
             return finds.getOrDefault(source, 0);

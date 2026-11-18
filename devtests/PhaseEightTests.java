@@ -232,7 +232,8 @@ public class PhaseEightTests {
                 {ModItems.SCYTHE.get(), 1, 256L}, {ModItems.SPRINKLER.get(), 1, 768L}, {ModItems.FLOOD_GATE.get(), 1, 1024L},
                 // Phase 36: Hemp and timber
                 {ModItems.THRESHING_DRUM.get(), 1, 768L}, {ModItems.ROPE_MACHINE.get(), 1, 768L}, {ModItems.SAWMILL.get(), 1, 768L},
-                {ModItems.HEMP_SEEDS.get(), 1, 8L}, {Items.OAK_SAPLING, 1, 8L}};
+                {ModItems.HEMP_SEEDS.get(), 1, 8L}, {Items.OAK_SAPLING, 1, 8L},
+                {ModItems.ROLLING_MILL.get(), 1, 3072L}, {ModItems.PRESS.get(), 1, 512L}, {ModItems.ASSEMBLER.get(), 1, 1536L}};
         for (Object[] e : expected) {
             var entry = ShopCatalogue.find(reg, (Item) e[0]);
             check(h, entry.isPresent(), "catalogue has " + e[0]);

@@ -1,0 +1,12 @@
+{
+  "machine": "holeydigsite:rolling_mill",
+  "ingredient": {
+    "item": "holeydigsite:orchremia_ingot",
+    "count": 1
+  },
+  "result": {
+    "item": "holeydigsite:orchremia_plate",
+    "count": 1
+  },
+  "ticks": 60
+}

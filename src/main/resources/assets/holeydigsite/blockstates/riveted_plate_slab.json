@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "holeydigsite:block/riveted_plate_slab"
+    },
+    "type=top": {
+      "model": "holeydigsite:block/riveted_plate_slab_top"
+    },
+    "type=double": {
+      "model": "holeydigsite:block/riveted_plate"
+    }
+  }
+}

@@ -255,6 +255,18 @@ public class HoleyDigsiteJeiPlugin implements IModPlugin {
                 JeiText.t("info_sawmill_1"),
                 JeiText.t("info_sawmill_2")
         );
+        registration.addItemStackInfo(new ItemStack(ModBlocks.ROLLING_MILL.get()),
+                JeiText.t("info_rolling_mill_1"),
+                JeiText.t("info_rolling_mill_2")
+        );
+        registration.addItemStackInfo(new ItemStack(ModBlocks.PRESS.get()),
+                JeiText.t("info_press_1"),
+                JeiText.t("info_press_2")
+        );
+        registration.addItemStackInfo(new ItemStack(ModBlocks.ASSEMBLER.get()),
+                JeiText.t("info_assembler_1"),
+                JeiText.t("info_assembler_2")
+        );
         for (ShopInfoRow shopRow : ShopInfoRow.loadAll(registries)) {
             registration.addItemStackInfo(new ItemStack(shopRow.item()), shopRow.infoLine());
         }

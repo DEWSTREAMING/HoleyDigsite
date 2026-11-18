@@ -23,7 +23,7 @@ public class TrophyStandRenderer implements BlockEntityRenderer<TrophyStandBlock
     @Override
     public void render(TrophyStandBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         ItemStack s = be.shown();
-        if (s.isEmpty() || be.getLevel() == null || !FloatingText.near(be.getBlockPos(), FloatingText.ITEM_RANGE)) {
+        if (s.isEmpty() || be.getLevel() == null || !FloatingText.near(be.getBlockPos(), FloatingText.itemRange())) {
             return;
         }
         pose.pushPose();

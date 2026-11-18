@@ -25,6 +25,10 @@ import com.holeydigsite.forge.CrucibleBlockEntity;
 import com.holeydigsite.forge.ForgeBlock;
 import com.holeydigsite.forge.MoldBlock;
 import com.holeydigsite.forge.MoldBlockEntity;
+import com.holeydigsite.machine.AssemblerBlock;
+import com.holeydigsite.machine.PressBlock;
+import com.holeydigsite.machine.PressBlockEntity;
+import com.holeydigsite.machine.RollingMillBlockEntity;
 import com.holeydigsite.machine.RopeMachineBlockEntity;
 import com.holeydigsite.machine.SawmillBlockEntity;
 import com.holeydigsite.machine.ThreshingDrumBlockEntity;
@@ -345,10 +349,10 @@ public final class TestYard {
                 level.setBlock(wallSignPos, Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, Direction.NORTH), 3);
                 if (level.getBlockEntity(wallSignPos) instanceof SignBlockEntity wallSign) {
                     SignText text = wallSign.getFrontText();
-                    List<String> wrapped = wrapText((i + 1) + ". " + checks.get(i), 15);
-                    if (wrapped.size() > 4) {
+                    List<String> wrapped = wrapCheck(i, checks.get(i));
+                    if (wrapped.size() > SIGN_LINES) {
                         throw new IllegalStateException("Station " + st.number() + " check " + (i + 1)
-                                + " doesn't fit on a sign (4 lines of 15): " + checks.get(i));
+                                + " doesn't fit on a sign (" + SIGN_LINES + " lines of " + SIGN_WIDTH + "): " + checks.get(i));
                     }
                     for (int l = 0; l < wrapped.size(); l++) {
                         text = text.setMessage(l, Component.literal(wrapped.get(l)));
@@ -389,6 +393,29 @@ public final class TestYard {
 
         liveCheckActive = true;
         ticksRemaining = LIVE_CHECK_TICKS;
+    }
+
+    public static final int SIGN_WIDTH = 15;
+    public static final int SIGN_LINES = 4;
+
+    public static List<String> wrapCheck(int index, String check) {
+        return wrapText((index + 1) + ". " + check, SIGN_WIDTH);
+    }
+
+    /** Everything on a station's signs that would not fit; empty when all is fine. */
+    public static List<String> signProblems(StationDef st) {
+        List<String> bad = new ArrayList<>();
+        List<String> checks = st.checks();
+        for (int i = 0; i < Math.min(checks.size(), 6); i++) {
+            if (wrapCheck(i, checks.get(i)).size() > SIGN_LINES) {
+                bad.add("check " + (i + 1) + " too long: " + checks.get(i));
+            }
+        }
+        if (st.postSign().size() > SIGN_LINES) bad.add("post sign has more than " + SIGN_LINES + " lines");
+        for (String l : st.postSign()) {
+            if (l.length() > SIGN_WIDTH) bad.add("post sign line too long: " + l);
+        }
+        return bad;
     }
 
     public static List<String> wrapText(String text, int maxLineLen) {
@@ -507,6 +534,12 @@ public final class TestYard {
             case "ledger" -> buildLedgerStation(level, origin);
             case "drill_statue_mold" -> buildDrillStatueMoldStation(level, origin);
             case "conveyor_skins" -> buildConveyorSkinsStation(level, origin);
+            case "belt_traffic" -> buildBeltTrafficStation(level, origin);
+            case "cinematic" -> buildCinematicStation(level, origin);
+            case "gold_rush" -> buildGoldRushStation(level, origin);
+            case "polish" -> buildPolishStation(level, origin);
+            case "chute_cast" -> buildChuteCastStation(level, origin);
+            case "workshop" -> buildWorkshopStation(level, origin);
             default -> throw new IllegalArgumentException("Unknown builder key: " + builderKey);
         }
     }
@@ -642,6 +675,86 @@ public final class TestYard {
         level.setBlock(oCrate, ModBlocks.OUTBACK_CRATE.get().defaultBlockState()
                 .setValue(CrateBlock.LOCKED, true)
                 .setValue(CrateBlock.FACING, Direction.NORTH), 3);
+    }
+
+    /** 18. Polish: the decor blocks, an Assembler on a belt line with a set of plates waiting, and a sign with the rush commands. */
+    private static void buildPolishStation(ServerLevel level, BlockPos origin) {
+        level.setBlock(origin, ModBlocks.RIVETED_PLATE.get().defaultBlockState(), 3);
+        level.setBlock(origin.east(), ModBlocks.RIVETED_PLATE_SLAB.get().defaultBlockState(), 3);
+        level.setBlock(origin.east(2), ModBlocks.BOLTED_BEAM.get().defaultBlockState(), 3);
+        level.setBlock(origin.west(), ModBlocks.STUDDED_CRATE.get().defaultBlockState(), 3);
+        BlockPos signPos = origin.west(2);
+        level.setBlock(signPos, Blocks.OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 8), 3);
+        if (level.getBlockEntity(signPos) instanceof SignBlockEntity sign) {
+            SignText text = sign.getFrontText();
+            String[] lines = {"/holeydigsite", "rush start 10", "rush stop", "Chat: servers"};
+            for (int i = 0; i < lines.length; i++) text = text.setMessage(i, Component.literal(lines[i]));
+            sign.setText(text, true);
+            sign.setChanged();
+        }
+
+        BlockPos in = origin.offset(-2, 0, 2);
+        BlockPos machine = origin.offset(-1, 0, 2);
+        BlockPos intake = machine.below();
+        Direction east = Direction.EAST;
+        level.setBlock(in, ModBlocks.CLUMP_BELT.get().defaultBlockState().setValue(ClumpBeltBlock.FACING, east), 3);
+        level.setBlock(machine, ModBlocks.ASSEMBLER.get().defaultBlockState()
+                .setValue(WaterProcessingBlock.FACING, east).setValue(AssemblerBlock.MODE, AssemblerBlock.Mode.RIVETED_PLATE), 3);
+        level.setBlock(origin.offset(0, 0, 2), ModBlocks.CLUMP_BELT.get().defaultBlockState().setValue(ClumpBeltBlock.FACING, east), 3);
+        level.setBlock(origin.offset(1, 0, 2), ModBlocks.CLUMP_BELT.get().defaultBlockState().setValue(ClumpBeltBlock.FACING, east), 3);
+        level.setBlock(origin.offset(2, 0, 2), Blocks.SMOOTH_STONE.defaultBlockState(), 3);
+        level.setBlock(machine.south().below(), Blocks.WATER.defaultBlockState(), 3);
+        level.setBlock(intake, ModBlocks.WATER_INTAKE.get().defaultBlockState().setValue(WaterIntakeBlock.WATERLOGGED, true), 3);
+        for (int dx : new int[]{-2, 0, 1}) {
+            level.setBlock(origin.offset(dx, -1, 2), ModBlocks.WATER_PIPE.get().defaultBlockState(), 3);
+        }
+        WaterNetworks.recompute(level, Set.of(intake));
+        if (level.getBlockEntity(in) instanceof ClumpBeltBlockEntity belt) {
+            belt.insertByPlayer(new ItemStack(ModItems.FOLKIRON_PLATE.get()), 4);
+        }
+    }
+
+    /** 19. A Drop Chute over a flat belt, and a lit Crafting Forge with a Tier 1 Drill's metal loaded for the Cast button. */
+    private static void buildChuteCastStation(ServerLevel level, BlockPos origin) {
+        BlockPos intake = origin.offset(-1, -1, 0);
+        level.setBlock(origin.offset(-2, -1, 0), Blocks.WATER.defaultBlockState(), 3);
+        level.setBlock(intake, ModBlocks.WATER_INTAKE.get().defaultBlockState().setValue(WaterIntakeBlock.WATERLOGGED, true), 3);
+        level.setBlock(origin.offset(-1, 0, 0), ModBlocks.WATER_PIPE.get().defaultBlockState(), 3);
+        for (int dx = 0; dx <= 2; dx++) {
+            level.setBlock(origin.offset(dx, -1, 0), ModBlocks.WATER_PIPE.get().defaultBlockState(), 3);
+            level.setBlock(origin.offset(dx, 0, 0), ModBlocks.CLUMP_BELT.get().defaultBlockState()
+                    .setValue(ClumpBeltBlock.FACING, Direction.EAST), 3);
+        }
+        level.setBlock(origin.offset(3, 0, 0), Blocks.SMOOTH_STONE.defaultBlockState(), 3);
+        level.setBlock(origin.offset(0, 1, 0), ModBlocks.DROP_CHUTE.get().defaultBlockState(), 3);
+        BlockPos feeder = origin.offset(-1, 1, 0);
+        level.setBlock(feeder, ModBlocks.CLUMP_BELT.get().defaultBlockState().setValue(ClumpBeltBlock.FACING, Direction.EAST), 3);
+        WaterNetworks.recompute(level, Set.of(intake));
+        if (level.getBlockEntity(feeder) instanceof ClumpBeltBlockEntity belt) {
+            belt.insertByPlayer(new ItemStack(ModItems.DIRT_CLUMP.get()), 3);
+        }
+
+        BlockPos forge = origin.offset(0, 0, 4);
+        BlockPos lavaIntake = origin.offset(1, -1, 4);
+        level.setBlock(origin.offset(2, -1, 4), Blocks.LAVA.defaultBlockState(), 3);
+        level.setBlock(lavaIntake, ModBlocks.LAVA_INTAKE.get().defaultBlockState().setValue(LavaIntakeBlock.LAVALOGGED, true), 3);
+        level.setBlock(origin.offset(1, 0, 4), ModBlocks.LAVA_PIPE.get().defaultBlockState(), 3);
+        level.setBlock(forge, ModBlocks.CRAFTING_FORGE.get().defaultBlockState()
+                .setValue(com.holeydigsite.forge.CraftingForgeBlock.FACING, Direction.WEST), 3);
+        WaterNetworks.recompute(level, Set.of(lavaIntake));
+        if (level.getBlockEntity(forge) instanceof com.holeydigsite.forge.CraftingForgeBlockEntity f) {
+            f.load(com.holeydigsite.item.IngotItem.of(ModItems.FOLKIRON_INGOT.get(), 200).copyWithCount(2), 2, false);
+            f.load(com.holeydigsite.item.IngotItem.of(ModItems.FOLKIRON_INGOT.get(), 50), 1, false);
+            f.load(com.holeydigsite.item.IngotItem.of(ModItems.GOLDCHRO_INGOT.get(), 50), 1, false);
+            f.load(new ItemStack(ModItems.MINING_DRILL.get()), 1, false);
+        }
+    }
+
+    /** 14. Gold Rush: dirt to pan on, the commands are on the sign, Bolt Cutters in the chest. */
+    private static void buildGoldRushStation(ServerLevel level, BlockPos origin) {
+        level.setBlock(origin, ModBlocks.DIRTROCK.get().defaultBlockState(), 3);
+        level.setBlock(origin.east(), ModBlocks.DIRTROCK.get().defaultBlockState(), 3);
+        level.setBlock(origin.west(), ModBlocks.DIRTROCK.get().defaultBlockState(), 3);
     }
 
     /** 5. Skin Bench with kits, including Black Opal on a placed derrick. */
@@ -876,6 +989,9 @@ public final class TestYard {
                     case "ledger" -> evaluateAndResetStation11(level, origin, checkReports);
                     case "drill_statue_mold" -> evaluateAndResetStation12(level, origin, checkReports);
                     case "conveyor_skins" -> evaluateAndResetStation13(level, origin, checkReports);
+                    case "belt_traffic" -> evaluateAndResetStation14(level, origin, checkReports);
+                    case "cinematic" -> evaluateAndResetStation15(level, origin, checkReports);
+                    case "workshop" -> evaluateAndResetStation17(level, origin, checkReports);
                     default -> checkReports.put(st.id(), "Station verified");
                 }
                 checkChest(level, new BlockPos(stX + 1, baseY, 2), st);
@@ -1313,5 +1429,250 @@ public final class TestYard {
         }
 
         reports.put("conveyor_skins", "Belt line, corners, splitter, filter belt, drop chute in 7 skins, bench and kits ready");
+    }
+
+    /**
+     * 14. A 2 x 8 belt loop full of clumps and chunks, water from a pool. A lever on a stone block beside one belt stops
+     * it, so the loop jams behind it; switching it back must get the whole loop moving again.
+     */
+    private static void buildBeltTrafficStation(ServerLevel level, BlockPos origin) {
+        BlockPos pool = origin.offset(-1, -1, 1);
+        level.setBlock(pool, Blocks.WATER.defaultBlockState(), 3);
+        level.setBlock(origin.offset(-1, -1, 0), ModBlocks.WATER_INTAKE.get().defaultBlockState().setValue(WaterIntakeBlock.WATERLOGGED, true), 3);
+        level.setBlock(origin.offset(0, -1, 0), ModBlocks.WATER_PIPE.get().defaultBlockState(), 3);
+        int len = 8;
+        ItemStack[] kinds = {new ItemStack(ModItems.DIRT_CLUMP.get()), new ItemStack(ModItems.GRAVEL_CLUMP.get()),
+                new ItemStack(ModItems.FOLKIRON_CHUNK_LARGE.get())};
+        for (int x = 0; x < len; x++) {
+            BlockPos a = origin.offset(x, 0, 0), b = origin.offset(x, 0, 1);
+            level.setBlock(a, ModBlocks.CLUMP_BELT.get().defaultBlockState()
+                    .setValue(ClumpBeltBlock.FACING, x == len - 1 ? Direction.SOUTH : Direction.EAST), 3);
+            level.setBlock(b, ModBlocks.CLUMP_BELT.get().defaultBlockState()
+                    .setValue(ClumpBeltBlock.FACING, x == 0 ? Direction.NORTH : Direction.WEST), 3);
+        }
+        for (int x = 0; x < len; x++) {
+            for (BlockPos p : List.of(origin.offset(x, 0, 0), origin.offset(x, 0, 1))) {
+                level.setBlock(p, Block.updateFromNeighbourShapes(level.getBlockState(p), level, p), 3);
+                if (level.getBlockEntity(p) instanceof ClumpBeltBlockEntity be) {
+                    be.insertByPlayer(kinds[(x + p.getZ()) % kinds.length], 1);
+                }
+            }
+        }
+        BlockPos stone = origin.offset(4, 0, -1);
+        level.setBlock(stone, Blocks.STONE_BRICKS.defaultBlockState(), 3);
+        level.setBlock(stone.above(), Blocks.LEVER.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.LeverBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR), 3);
+    }
+
+    private static void evaluateAndResetStation14(ServerLevel level, BlockPos origin, Map<String, String> reports) {
+        int belts = 0;
+        for (int x = 0; x < 8; x++) {
+            for (BlockPos p : List.of(origin.offset(x, 0, 0), origin.offset(x, 0, 1))) {
+                if (level.getBlockState(p).getBlock() instanceof ClumpBeltBlock) {
+                    belts++;
+                    if (!level.getBlockState(p).getValue(ClumpBeltBlock.WATER)) {
+                        throw new IllegalStateException("Loop belt without water at " + p);
+                    }
+                }
+            }
+        }
+        if (belts != 16) {
+            throw new IllegalStateException("Belt loop has " + belts + " of 16 belts");
+        }
+        if (!level.getBlockState(origin.offset(4, 1, -1)).is(Blocks.LEVER)) {
+            throw new IllegalStateException("Lever missing beside the loop");
+        }
+        reports.put("belt_traffic", "16-belt loop with water and items, lever beside it to jam and free it");
+    }
+
+    /**
+     * 15. Cinematic look: a drill and a sluice running with water, a belt that drops into a waterlogged pan, a lit forge
+     * with a crucible and a mold, and pads with gold and gems. Switch Graphics to Cinematic in the config to see it.
+     */
+    private static void buildCinematicStation(ServerLevel level, BlockPos origin) {
+        BlockPos pool = origin.offset(-1, -1, -1);
+        BlockPos intake = origin.offset(-1, -1, 0);
+        level.setBlock(pool, Blocks.WATER.defaultBlockState(), 3);
+        level.setBlock(intake, ModBlocks.WATER_INTAKE.get().defaultBlockState().setValue(WaterIntakeBlock.WATERLOGGED, true), 3);
+        level.setBlock(origin.west(), ModBlocks.WATER_PIPE.get().defaultBlockState(), 3);
+        level.setBlock(origin.below(), ModBlocks.DIRTROCK.get().defaultBlockState(), 3);
+        level.setBlock(origin, ModBlocks.MINING_DRILL.get().defaultBlockState()
+                .setValue(MiningDrillBlock.FACING, Direction.EAST).setValue(MiningDrillBlock.HALF, DoubleBlockHalf.LOWER), 3);
+        level.setBlock(origin.above(), ModBlocks.MINING_DRILL.get().defaultBlockState()
+                .setValue(MiningDrillBlock.FACING, Direction.EAST).setValue(MiningDrillBlock.HALF, DoubleBlockHalf.UPPER), 3);
+        for (int x = 1; x <= 3; x++) {
+            level.setBlock(origin.offset(x, 0, 0), ModBlocks.CLUMP_BELT.get().defaultBlockState().setValue(ClumpBeltBlock.FACING, Direction.EAST), 3);
+        }
+        for (int x = -1; x <= 7; x++) {
+            level.setBlock(origin.offset(x, -1, 1), ModBlocks.WATER_PIPE.get().defaultBlockState(), 3);
+        }
+        for (int x = 1; x <= 7; x++) {
+            level.setBlock(origin.offset(x, -1, 0), ModBlocks.WATER_PIPE.get().defaultBlockState(), 3);
+        }
+        level.setBlock(origin.offset(4, 0, 0), ModBlocks.PAN.get().defaultBlockState()
+                .setValue(com.holeydigsite.block.PanBlock.WATERLOGGED, true), 3);
+        level.setBlock(origin.offset(6, 0, 0), ModBlocks.SLUICE_BOX.get().defaultBlockState().setValue(SluiceBoxBlock.FACING, Direction.EAST), 3);
+        WaterNetworks.recompute(level, Set.of(intake));
+        if (level.getBlockEntity(origin.offset(6, 0, 0)) instanceof SluiceBoxBlockEntity sluice) {
+            sluice.addClumps(SluiceBoxBlockEntity.MAX_QUEUE);
+            sluice.addToTray(new ItemStack(ModItems.GOLDCHRO_CHUNK_MEDIUM.get(), 2));
+            sluice.addToTray(new ItemStack(ModItems.UNCUT_RUBY_MEDIUM.get(), 2));
+        }
+        if (level.getBlockEntity(origin.offset(1, 0, 0)) instanceof ClumpBeltBlockEntity be) {
+            be.insertByPlayer(new ItemStack(ModItems.DIRT_CLUMP.get()), 1);
+        }
+        if (level.getBlockState(origin).getBlock() instanceof MiningDrillBlock mb) {
+            mb.refreshStatus(level, origin, level.getBlockState(origin));
+        }
+
+        BlockPos forge = origin.offset(0, 0, 6);
+        BlockPos lavaIntake = origin.offset(0, -1, 5);
+        level.setBlock(origin.offset(-1, -1, 5), Blocks.LAVA.defaultBlockState(), 3);
+        level.setBlock(lavaIntake, ModBlocks.LAVA_INTAKE.get().defaultBlockState().setValue(LavaIntakeBlock.LAVALOGGED, true), 3);
+        level.setBlock(origin.offset(0, 0, 5), ModBlocks.LAVA_PIPE.get().defaultBlockState(), 3);
+        level.setBlock(forge, ModBlocks.FORGE.get().defaultBlockState().setValue(ForgeBlock.FACING, Direction.SOUTH), 3);
+        level.setBlock(forge.above(), ModBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FACING, Direction.SOUTH), 3);
+        level.setBlock(forge.south(), ModBlocks.MOLD.get().defaultBlockState(), 3);
+        WaterNetworks.recompute(level, Set.of(lavaIntake));
+        if (level.getBlockEntity(forge.above()) instanceof CrucibleBlockEntity c) {
+            c.setContents(HoleyDigsite.id("folkiron"), 0, 200);
+        }
+
+        for (int i = 0; i < 2; i++) {
+            BlockPos pad = origin.offset(4 + i * 2, 0, 6);
+            level.setBlock(pad, ModBlocks.SELL_PAD.get().defaultBlockState(), 3);
+            if (level.getBlockEntity(pad) instanceof com.holeydigsite.shop.PadBlockEntity p) {
+                p.insert(new ItemStack(i == 0 ? ModItems.GOLDCHRO_CHUNK_LARGE.get() : ModItems.UNCUT_RUBY_LARGE.get(), 3));
+                p.insert(new ItemStack(i == 0 ? ModItems.GOLDCHRO_INGOT.get() : ModItems.FIRE_OPAL.get(), 2));
+            }
+        }
+    }
+
+    private static void evaluateAndResetStation15(ServerLevel level, BlockPos origin, Map<String, String> reports) {
+        if (!(level.getBlockState(origin).getBlock() instanceof MiningDrillBlock)) {
+            throw new IllegalStateException("Drill missing");
+        }
+        if (!level.getBlockState(origin.offset(4, 0, 0)).is(ModBlocks.PAN.get())) {
+            throw new IllegalStateException("Pan missing at the end of the belt");
+        }
+        if (!level.getBlockState(origin.offset(6, 0, 0)).is(ModBlocks.SLUICE_BOX.get())) {
+            throw new IllegalStateException("Sluice missing");
+        }
+        if (!level.getBlockState(origin.offset(0, 0, 6)).is(ModBlocks.FORGE.get())
+                || !level.getBlockState(origin.offset(0, 1, 6)).is(ModBlocks.CRUCIBLE.get())
+                || !level.getBlockState(origin.offset(0, 0, 7)).is(ModBlocks.MOLD.get())) {
+            throw new IllegalStateException("Forge, crucible or mold missing");
+        }
+        if (!level.getBlockState(origin.offset(4, 0, 6)).is(ModBlocks.SELL_PAD.get())) {
+            throw new IllegalStateException("Pad missing");
+        }
+        reports.put("cinematic", "drill, belt into a water pan, sluice, forge with crucible and mold, pads with gold and gems");
+    }
+
+    /** 17. Workshop: Rolling Mill and Press on parallel running belt lines powered by real water. */
+    private static void buildWorkshopStation(ServerLevel level, BlockPos origin) {
+        // Line 1 (Rolling Mill along dz = -1): input belt (-2) -> mill (-1) -> output belts (0, 1) -> stop (2)
+        BlockPos millIn = origin.offset(-2, 0, -1);
+        BlockPos millPos = origin.offset(-1, 0, -1);
+        BlockPos millOut1 = origin.offset(0, 0, -1);
+        BlockPos millOut2 = origin.offset(1, 0, -1);
+        BlockPos millStop = origin.offset(2, 0, -1);
+
+        level.setBlock(millIn, ModBlocks.CLUMP_BELT.get().defaultBlockState().setValue(ClumpBeltBlock.FACING, Direction.EAST), 3);
+        level.setBlock(millPos, ModBlocks.ROLLING_MILL.get().defaultBlockState().setValue(WaterProcessingBlock.FACING, Direction.EAST), 3);
+        level.setBlock(millOut1, ModBlocks.CLUMP_BELT.get().defaultBlockState().setValue(ClumpBeltBlock.FACING, Direction.EAST), 3);
+        level.setBlock(millOut2, ModBlocks.CLUMP_BELT.get().defaultBlockState().setValue(ClumpBeltBlock.FACING, Direction.EAST), 3);
+        level.setBlock(millStop, Blocks.SMOOTH_STONE.defaultBlockState(), 3);
+
+        // Line 2 (Press along dz = 1): input belt (-2) -> press (-1) -> output belts (0, 1) -> stop (2)
+        BlockPos pressIn = origin.offset(-2, 0, 1);
+        BlockPos pressPos = origin.offset(-1, 0, 1);
+        BlockPos pressOut1 = origin.offset(0, 0, 1);
+        BlockPos pressOut2 = origin.offset(1, 0, 1);
+        BlockPos pressStop = origin.offset(2, 0, 1);
+
+        level.setBlock(pressIn, ModBlocks.CLUMP_BELT.get().defaultBlockState().setValue(ClumpBeltBlock.FACING, Direction.EAST), 3);
+        level.setBlock(pressPos, ModBlocks.PRESS.get().defaultBlockState()
+                .setValue(WaterProcessingBlock.FACING, Direction.EAST)
+                .setValue(PressBlock.MODE, PressBlock.Mode.NAILS), 3);
+        level.setBlock(pressOut1, ModBlocks.CLUMP_BELT.get().defaultBlockState().setValue(ClumpBeltBlock.FACING, Direction.EAST), 3);
+        level.setBlock(pressOut2, ModBlocks.CLUMP_BELT.get().defaultBlockState().setValue(ClumpBeltBlock.FACING, Direction.EAST), 3);
+        level.setBlock(pressStop, Blocks.SMOOTH_STONE.defaultBlockState(), 3);
+
+        // Real water pool at (0, -1, 0) and waterlogged intake at (-1, -1, 0)
+        BlockPos pool = origin.offset(0, -1, 0);
+        BlockPos intake = origin.offset(-1, -1, 0);
+        level.setBlock(pool, Blocks.WATER.defaultBlockState(), 3);
+        level.setBlock(intake, ModBlocks.WATER_INTAKE.get().defaultBlockState().setValue(WaterIntakeBlock.WATERLOGGED, true), 3);
+
+        for (int dx = -2; dx <= 1; dx++) {
+            level.setBlock(origin.offset(dx, -1, -1), ModBlocks.WATER_PIPE.get().defaultBlockState(), 3);
+            level.setBlock(origin.offset(dx, -1, 1), ModBlocks.WATER_PIPE.get().defaultBlockState(), 3);
+        }
+        WaterNetworks.recompute(level, Set.of(intake));
+
+        if (level.getBlockEntity(millIn) instanceof ClumpBeltBlockEntity mbe) {
+            mbe.insertByPlayer(new ItemStack(ModItems.FOLKIRON_INGOT.get()), 1);
+        }
+        if (level.getBlockEntity(pressIn) instanceof ClumpBeltBlockEntity pbe) {
+            pbe.insertByPlayer(new ItemStack(ModItems.FOLKIRON_INGOT.get()), 1);
+        }
+    }
+
+    private static void evaluateAndResetStation17(ServerLevel level, BlockPos origin, Map<String, String> reports) {
+        BlockPos millPos = origin.offset(-1, 0, -1);
+        BlockPos pressPos = origin.offset(-1, 0, 1);
+
+        if (!(level.getBlockEntity(millPos) instanceof RollingMillBlockEntity mill)) {
+            throw new IllegalStateException("Rolling Mill missing at " + millPos);
+        }
+        if (!(level.getBlockEntity(pressPos) instanceof PressBlockEntity press)) {
+            throw new IllegalStateException("Press missing at " + pressPos);
+        }
+        if (!level.getBlockState(millPos).getValue(WaterProcessingBlock.WATER_POWERED)
+                || !level.getBlockState(pressPos).getValue(WaterProcessingBlock.WATER_POWERED)) {
+            throw new IllegalStateException("Workshop machines are not water-powered by network");
+        }
+
+        ClumpBeltBlockEntity millOut1 = level.getBlockEntity(origin.offset(0, 0, -1)) instanceof ClumpBeltBlockEntity be ? be : null;
+        ClumpBeltBlockEntity millOut2 = level.getBlockEntity(origin.offset(1, 0, -1)) instanceof ClumpBeltBlockEntity be ? be : null;
+        boolean plateMade = (millOut1 != null && millOut1.items().stream().anyMatch(s -> s.is(ModItems.FOLKIRON_PLATE.get())))
+                || (millOut2 != null && millOut2.items().stream().anyMatch(s -> s.is(ModItems.FOLKIRON_PLATE.get())))
+                || mill.outputBuffer().stream().anyMatch(s -> s.is(ModItems.FOLKIRON_PLATE.get()));
+        if (!plateMade) {
+            throw new IllegalStateException("Rolling Mill did not produce plate during 60s run");
+        }
+
+        ClumpBeltBlockEntity pressOut1 = level.getBlockEntity(origin.offset(0, 0, 1)) instanceof ClumpBeltBlockEntity be ? be : null;
+        ClumpBeltBlockEntity pressOut2 = level.getBlockEntity(origin.offset(1, 0, 1)) instanceof ClumpBeltBlockEntity be ? be : null;
+        boolean nailMade = (pressOut1 != null && pressOut1.items().stream().anyMatch(s -> s.is(ModItems.FOLKIRON_NAIL.get())))
+                || (pressOut2 != null && pressOut2.items().stream().anyMatch(s -> s.is(ModItems.FOLKIRON_NAIL.get())))
+                || press.outputBuffer().stream().anyMatch(s -> s.is(ModItems.FOLKIRON_NAIL.get()));
+        if (!nailMade) {
+            throw new IllegalStateException("Press did not produce nails during 60s run");
+        }
+
+        // Reset both lines and seed one ingot on each input belt for Dewey
+        if (level.getBlockEntity(origin.offset(-2, 0, -1)) instanceof ClumpBeltBlockEntity b) {
+            b.takeAll();
+            b.insertByPlayer(new ItemStack(ModItems.FOLKIRON_INGOT.get()), 1);
+        }
+        if (millOut1 != null) millOut1.takeAll();
+        if (millOut2 != null) millOut2.takeAll();
+        mill.inputBuffer().clear();
+        mill.outputBuffer().clear();
+        mill.ensureWorkingState(false);
+
+        if (level.getBlockEntity(origin.offset(-2, 0, 1)) instanceof ClumpBeltBlockEntity b) {
+            b.takeAll();
+            b.insertByPlayer(new ItemStack(ModItems.FOLKIRON_INGOT.get()), 1);
+        }
+        if (pressOut1 != null) pressOut1.takeAll();
+        if (pressOut2 != null) pressOut2.takeAll();
+        press.inputBuffer().clear();
+        press.outputBuffer().clear();
+        press.ensureWorkingState(false);
+
+        reports.put("workshop", "Rolling Mill made plates and Press made nails on running belt lines");
     }
 }

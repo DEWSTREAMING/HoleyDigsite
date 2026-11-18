@@ -423,7 +423,7 @@ public class Phase23Tests {
             else if (!s.isEmpty()) other++;
         }
         int total = prospector + goldfields;
-        check(h, Math.abs(total - n / 2000.0) < n / 2000.0 * 0.2, "total collection crates 1 in 2000: " + total);
+        check(h, Math.abs(total - n / 1333.0) < n / 1333.0 * 0.2, "total collection crates 1 in 1333: " + total);
         check(h, other == 0, "nothing but locked Prospector and Goldfields Crates");
         check(h, prospector > 0 && goldfields > 0, "both Prospector and Goldfields crates found");
 

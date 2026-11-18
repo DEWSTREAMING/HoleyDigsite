@@ -22,7 +22,12 @@ mod_classes = os.path.join(MOD, "build", "classes", "java", "main")
 cp_jars = [merged_jar, mod_classes]
 
 cache_dir = r"C:\Users\Dewey\.gradle\caches\modules-2\files-2.1"
+# NeoForge 21.1 runs on FancyModLoader 4.x; newer loaders cached by other projects are built for a newer Java
+FML = os.path.join(cache_dir, "net.neoforged.fancymodloader")
 for root, dirs, files in os.walk(cache_dir):
+    rel = os.path.relpath(root, FML)
+    if not rel.startswith("..") and len(rel.split(os.sep)) >= 2 and not rel.split(os.sep)[1].startswith("4."):
+        continue
     for f in files:
         if f.endswith(".jar") and "sources" not in f:
             cp_jars.append(os.path.join(root, f))
@@ -33,7 +38,11 @@ test_javas = glob.glob(os.path.join(PACK, "_source", "headless-test", "*.java"))
 classes_dir = os.path.join(WORK, "classes")
 
 print(f"Compiling {len(test_javas)} test files with JDK 21...")
-subprocess.check_call([JAVAC, "-proc:none", "-nowarn", "-implicit:none", "-d", classes_dir, "-cp", cp_str] + test_javas)
+# the Gradle cache holds more jars than a Windows command line takes, so javac reads them from a file
+argfile = os.path.join(WORK, "javac.args")
+with open(argfile, "w", encoding="utf-8") as f:
+    f.write('-cp\n"' + cp_str.replace("\\", "/") + '"\n')
+subprocess.check_call([JAVAC, "-proc:none", "-nowarn", "-implicit:none", "-d", classes_dir, "@" + argfile] + test_javas)
 
 shutil.copy(os.path.join(PACK, "_source", "headless-test", "neoforge.mods.toml"), os.path.join(classes_dir, "META-INF"))
 

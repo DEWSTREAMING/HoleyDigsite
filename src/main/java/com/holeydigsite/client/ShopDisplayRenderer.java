@@ -26,11 +26,16 @@ public class ShopDisplayRenderer implements BlockEntityRenderer<ShopDisplayBlock
     }
 
     @Override
+    public int getViewDistance() {
+        return (int) FloatingText.itemRange();
+    }
+
+    @Override
     public void render(ShopDisplayBlockEntity display, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Item item = display.item();
         com.holeydigsite.shop.custom.CustomEntry custom = display.custom(); // Operator-made entry
         ItemStack shownStack = custom != null ? custom.template() : item != null ? item.getDefaultInstance() : ItemStack.EMPTY;
-        if (shownStack.isEmpty() || display.getLevel() == null || !FloatingText.near(display.getBlockPos(), FloatingText.ITEM_RANGE)) {
+        if (shownStack.isEmpty() || display.getLevel() == null || !FloatingText.near(display.getBlockPos(), FloatingText.itemRange())) {
             return;
         }
         float angle = ((display.getLevel().getGameTime() + partialTick) * 1.2F) % 360.0F;

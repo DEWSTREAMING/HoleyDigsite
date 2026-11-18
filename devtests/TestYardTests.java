@@ -123,6 +123,21 @@ public class TestYardTests {
     }
 
     @GameTest(template = "empty_long")
+    public static void station14Workshop(GameTestHelper h) {
+        testStation(h, "workshop", "holeydigsite:rolling_mill", new int[]{-1, 0, -1});
+    }
+
+    @GameTest(template = "empty_long")
+    public static void station18Polish(GameTestHelper h) {
+        testStation(h, "polish", "holeydigsite:riveted_plate", new int[]{0, 0, 0});
+    }
+
+    @GameTest(template = "empty_long")
+    public static void station19ChuteCast(GameTestHelper h) {
+        testStation(h, "chute_cast", "holeydigsite:drop_chute", new int[]{0, 1, 0});
+    }
+
+    @GameTest(template = "empty_long")
     public static void stationDefinitionsAndChestItemsParse(GameTestHelper h) {
         Path path = Path.of("tools", "yard", "stations.json").toAbsolutePath();
         if (!Files.isRegularFile(path)) {
@@ -130,7 +145,7 @@ public class TestYardTests {
         }
         try {
             List<TestYard.StationDef> stations = TestYard.loadStationDefs(path);
-            check(h, stations.size() == 13, "Expected 12 stations, loaded " + stations.size());
+            check(h, stations.size() == 19, "Expected 19 stations, loaded " + stations.size());
             for (TestYard.StationDef st : stations) {
                 check(h, !st.title().isEmpty(), "Empty title for station " + st.number());
                 check(h, !st.signLines().isEmpty(), "No sign lines for station " + st.number());
@@ -142,6 +157,8 @@ public class TestYardTests {
                             + st.chestItems().get(i).item());
                 }
                 check(h, !st.checks().isEmpty(), "No checks for station " + st.number());
+                check(h, TestYard.signProblems(st).isEmpty(), "Station " + st.number() + " sign text does not fit: "
+                        + TestYard.signProblems(st));
                 for (TestYard.ChestItemDef d : st.chestItems()) {
                     if (d.skin() != null) {
                         String family = d.family() != null ? d.family() : com.holeydigsite.skin.SkinDefs.DRILL;

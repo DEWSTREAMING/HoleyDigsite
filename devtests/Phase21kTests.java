@@ -200,6 +200,9 @@ public class Phase21kTests {
             pre21iShown.remove(BuiltInRegistries.ITEM.getKey(ModItems.SAWMILL.get()).toString());
             pre21iShown.remove(BuiltInRegistries.ITEM.getKey(ModItems.HEMP_SEEDS.get()).toString());
             pre21iShown.remove(BuiltInRegistries.ITEM.getKey(Items.OAK_SAPLING).toString());
+            pre21iShown.remove(BuiltInRegistries.ITEM.getKey(ModItems.ROLLING_MILL.get()).toString());
+            pre21iShown.remove(BuiltInRegistries.ITEM.getKey(ModItems.PRESS.get()).toString());
+            pre21iShown.remove(BuiltInRegistries.ITEM.getKey(ModItems.ASSEMBLER.get()).toString());
             check(h, pre21iShown.size() == 33, "pre-21i shown has 33 items: " + pre21iShown.size());
             data.put(new SiteData.Site(oldSite.id(), oldSite.anchor(), oldSite.zone(), oldSite.version(), pre21iShown, oldSite.parent()));
 
@@ -238,9 +241,9 @@ public class Phase21kTests {
             check(h, shown.get(36) == ModItems.SKIN_BENCH.get(), "slot 36 shows skin bench");
             check(h, l.getBlockState(litter).is(Blocks.GLASS), "player litter glass untouched (no rebuild)");
 
-            // Verify SiteData updated to 40 items
+            // SiteData tracks all 48 shown items
             SiteData.Site updatedSite = data.get(d.id(), a);
-            check(h, updatedSite != null && updatedSite.shown().size() == 45, "updated site records 45 shown items");
+            check(h, updatedSite != null && updatedSite.shown().size() == 48, "updated site records 48 shown items");
 
             // Verify custom display preserved
             ShopDisplayBlockEntity postCustom = (ShopDisplayBlockEntity) l.getBlockEntity(customPos);

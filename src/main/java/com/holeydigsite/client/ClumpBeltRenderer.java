@@ -11,26 +11,39 @@ import com.holeydigsite.belt.InclineBeltBlock;
 import com.holeydigsite.belt.SplitterBeltBlock;
 import com.holeydigsite.tier.DirtTier;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
+import java.util.WeakHashMap;
 
 /**
  * Draws the items on a belt, the drop into the pan and bounce off a full pan animations, items
@@ -55,26 +68,34 @@ public class ClumpBeltRenderer implements BlockEntityRenderer<ClumpBeltBlockEnti
     /** Pan dirt surface height inside the pan, in blocks. */
     private static final float PAN_FLOOR = 1.5F / 16.0F;
 
+    private static final Direction[] SIDES = {null, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.UP, Direction.DOWN};
+
     private final ItemRenderer itemRenderer;
+    private final RandomSource quadRandom = RandomSource.create(42L);
+    private final WeakHashMap<BakedModel, List<BakedQuad>> flatQuads = new WeakHashMap<>();
+    private final WeakHashMap<BakedModel, List<BakedQuad>> modelQuads = new WeakHashMap<>();
     /** One clump stack per kind (index = kind) for the drop and bounce animations. */
     private final ItemStack[] clumps = {ItemStack.EMPTY, DirtTier.clumps(1, 1), DirtTier.clumps(2, 1), DirtTier.clumps(3, 1),
             DirtTier.clumps(4, 1), DirtTier.clumps(5, 1), DirtTier.clumps(6, 1), DirtTier.clumps(7, 1), DirtTier.clumps(8, 1),
             DirtTier.clumps(9, 1), DirtTier.clumps(10, 1), DirtTier.clumps(11, 1)};
-
-
-
 
     public ClumpBeltRenderer(BlockEntityRendererProvider.Context context) {
         this.itemRenderer = context.getItemRenderer();
     }
 
     @Override
+    public int getViewDistance() {
+        return (int) FloatingText.itemRange();
+    }
+
+    @Override
     public void render(ClumpBeltBlockEntity belt, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
         Level level = belt.getLevel();
-        if (level == null) {
+        if (level == null || !FloatingText.near(belt.getBlockPos(), FloatingText.itemRange())) {
             return;
         }
+        boolean close = FloatingText.near(belt.getBlockPos(), com.holeydigsite.util.GraphicsConfig.detailRange());
         BlockState state = belt.getBlockState();
         if (!(state.getBlock() instanceof ClumpBeltBlock)) {
             return;
@@ -94,6 +115,10 @@ public class ClumpBeltRenderer implements BlockEntityRenderer<ClumpBeltBlockEnti
         boolean downIncline = state.getBlock() instanceof DownInclineBeltBlock;
         BeltShape shape = ClumpBeltBlock.shape(state);
         long now = level.getGameTime();
+        boolean cin = com.holeydigsite.util.GraphicsConfig.cinematic();
+        float shade = cin ? CinematicFx.fade(belt.getBlockPos()) * 0.4F : 0.0F;
+        net.minecraft.core.BlockPos bp = belt.getBlockPos();
+        Direction beltRight = facing.getClockWise();
 
         // Items on the belt
         for (ClumpBeltBlockEntity.Clump c : belt.clumps()) {
@@ -104,6 +129,7 @@ public class ClumpBeltRenderer implements BlockEntityRenderer<ClumpBeltBlockEnti
             float lane = BeltLanes.offset(c.seed());
             pose.pushPose();
             float yaw = yaw0 + c.seed() * 1.41F;
+            float tumble = 0.0F;
             if (shape != BeltShape.STRAIGHT && c.side() < 0) {
                 // Corner: a quarter circle from the side edge's middle to the front edge's middle
                 float theta = Mth.clamp(along, 0F, 1F) * Mth.HALF_PI;
@@ -127,6 +153,11 @@ public class ClumpBeltRenderer implements BlockEntityRenderer<ClumpBeltBlockEnti
                 }
                 // an item still sliding in from the side moves into its lane as it arrives
                 lane *= 1.0F - side * 2.0F;
+                if (cin && from != null) {
+                    // settles with a small wobble while it slides in
+                    float left = 1.0F - side * 2.0F;
+                    tumble = 22.0F * left * Mth.sin(left * 11.0F);
+                }
                 if (incline) {
                     // Stand on the 45 degree surface, tilting up to the surface normal and lifting along it. The tilt eases out over the ends so the handover to flat belts is smooth.
                     translateOnBelt(pose, facing, along, from, side, lane, InclineBeltBlock.surfaceAt(along));
@@ -145,7 +176,16 @@ public class ClumpBeltRenderer implements BlockEntityRenderer<ClumpBeltBlockEnti
                     translateOnBelt(pose, facing, along, from, side, lane, ClumpBeltBlock.SURFACE + lift);
                 }
             }
-            draw(pose, buffers, light, yaw, sc, level, c.seed(), c.stack());
+            if (cin) {
+                pose.pushPose();
+                pose.translate(0, -lift + 0.004F, 0);
+                CinematicFx.shadow(pose, buffers, 0.13F * sc / SCALE, shade);
+                pose.popPose();
+                float gx = 0.5F + facing.getStepX() * (along - 0.5F) + beltRight.getStepX() * lane;
+                float gz = 0.5F + facing.getStepZ() * (along - 0.5F) + beltRight.getStepZ() * lane;
+                CinematicFx.glint(level, bp, c.seed(), c.stack(), bp.getX() + gx, bp.getY() + ClumpBeltBlock.SURFACE + 0.1, bp.getZ() + gz);
+            }
+            draw(pose, buffers, light, yaw, sc, level, c.seed(), c.stack(), close, tumble);
             pose.popPose();
         }
 
@@ -161,6 +201,9 @@ public class ClumpBeltRenderer implements BlockEntityRenderer<ClumpBeltBlockEnti
             float t = (now - d.clientStart() + partialTick) / ClumpBeltBlockEntity.DROP_TICKS;
             if (t >= 1.0F) {
                 it.remove(); // Landed
+                if (cin) {
+                    landed(level, bp, facing, downIncline, d.seed());
+                }
                 continue;
             }
             t = Math.max(0, t);
@@ -169,9 +212,21 @@ public class ClumpBeltRenderer implements BlockEntityRenderer<ClumpBeltBlockEnti
             float base = beltScale(dropStack);
             float y = Mth.lerp(t, dropStartY, dropTargetY) + 0.2F * Mth.sin(t * Mth.PI) + lift(base);
             float scale = t > 0.7F ? base * (1.0F - (t - 0.7F)) : base;
+            float tumble = 0.0F;
+            if (cin) {
+                // falls, hits the dirt and hops once before it sinks in
+                scale = t > 0.9F ? base * (1.0F - (t - 0.9F) * 3.0F) : base;
+                y += t > 0.7F ? 0.07F * Mth.sin((t - 0.7F) / 0.3F * Mth.PI) : 0.0F;
+                tumble = 160.0F * (1.0F - t) * Mth.sin(t * 9.0F);
+                if (oncePerTick(bp, d.seed(), now)) {
+                    float gx = 0.5F + facing.getStepX() * (along - 0.5F);
+                    float gz = 0.5F + facing.getStepZ() * (along - 0.5F);
+                    level.addParticle(DIRT, bp.getX() + gx, bp.getY() + y, bp.getZ() + gz, 0, -0.01, 0);
+                }
+            }
             pose.pushPose();
             translateOnBelt(pose, facing, along, null, 0, BeltLanes.offset(d.seed()) * (1.0F - t), y);
-            draw(pose, buffers, light, yaw0 + d.seed() * 1.41F, scale, level, d.seed(), dropStack);
+            draw(pose, buffers, light, yaw0 + d.seed() * 1.41F, scale, level, d.seed(), dropStack, close, tumble);
             pose.popPose();
         }
 
@@ -191,7 +246,7 @@ public class ClumpBeltRenderer implements BlockEntityRenderer<ClumpBeltBlockEnti
             float y = bounceBaseY + 0.3F * Mth.sin(t * Mth.PI) + lift(base);
             pose.pushPose();
             translateOnBelt(pose, facing, along, null, 0, BeltLanes.offset(b.seed()), y);
-            draw(pose, buffers, light, yaw0 + b.seed() * 1.41F + t * 120.0F, base * (1.0F - 0.4F * t), level, b.seed(), bounceStack);
+            draw(pose, buffers, light, yaw0 + b.seed() * 1.41F + t * 120.0F, base * (1.0F - 0.4F * t), level, b.seed(), bounceStack, close, 0.0F);
             pose.popPose();
         }
 
@@ -231,15 +286,129 @@ public class ClumpBeltRenderer implements BlockEntityRenderer<ClumpBeltBlockEnti
         pose.translate(x, y, z);
     }
 
-    private void draw(PoseStack pose, MultiBufferSource buffers, int light, float yaw, float scale, Level level, int seed, ItemStack stack) {
+    private static final net.minecraft.core.particles.ParticleOptions DIRT = new net.minecraft.core.particles.BlockParticleOption(
+            net.minecraft.core.particles.ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
+
+    private static boolean oncePerTick(net.minecraft.core.BlockPos pos, int seed, long tick) {
+        return CinematicFx.oncePerTick(pos.asLong() * 7L + seed, tick);
+    }
+
+    /** A clump reaches the pan: a few crumbs, and a splash when the pan holds water. */
+    private static void landed(Level level, net.minecraft.core.BlockPos belt, Direction facing, boolean down, int seed) {
+        net.minecraft.core.BlockPos target = down ? belt.relative(facing).below() : belt.relative(facing);
+        double x = target.getX() + 0.5, y = target.getY() + 0.2, z = target.getZ() + 0.5;
+        for (int i = 0; i < 3; i++) {
+            level.addParticle(DIRT, x + (level.random.nextDouble() - 0.5) * 0.3, y, z + (level.random.nextDouble() - 0.5) * 0.3,
+                    (level.random.nextDouble() - 0.5) * 0.06, 0.05, (level.random.nextDouble() - 0.5) * 0.06);
+        }
+        if (level.getBlockState(target).getOptionalValue(com.holeydigsite.block.PanBlock.WATERLOGGED).orElse(false)) {
+            for (int i = 0; i < 4; i++) {
+                level.addParticle(net.minecraft.core.particles.ParticleTypes.SPLASH, x + (level.random.nextDouble() - 0.5) * 0.3, y + 0.1,
+                        z + (level.random.nextDouble() - 0.5) * 0.3, 0, 0.1, 0);
+            }
+        }
+    }
+
+    private void draw(PoseStack pose, MultiBufferSource buffers, int light, float yaw, float scale, Level level,
+                      int seed, ItemStack stack, boolean close, float tumble) {
         pose.mulPose(Axis.YP.rotationDegrees(yaw));
+        if (tumble != 0.0F) {
+            pose.mulPose(Axis.XP.rotationDegrees(tumble));
+            pose.mulPose(Axis.ZP.rotationDegrees(tumble * 0.6F));
+        }
         pose.scale(scale, scale, scale);
-        itemRenderer.renderStatic(stack, ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, pose, buffers, level, seed);
+        if (stack.hasFoil() || stack.getItem() instanceof BlockItem || stack.is(Items.TRIDENT) || stack.is(Items.SPYGLASS)) {
+            itemRenderer.renderStatic(stack, ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, pose, buffers, level, seed);
+            return;
+        }
+        BakedModel model = itemRenderer.getModel(stack, level, null, seed);
+        if (model.isCustomRenderer() || model.getRenderPasses(stack, true).size() != 1) {
+            itemRenderer.renderStatic(stack, ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, pose, buffers, level, seed);
+            return;
+        }
+        // Same quads renderStatic would draw, cached per model; far away, flat sprite items lose their edge quads
+        boolean lump = FlatItems.isFlat(stack);
+        List<BakedQuad> quads = close || lump
+                ? modelQuads.computeIfAbsent(model, m -> collectQuads(m, false))
+                : flatQuads.computeIfAbsent(model, m -> collectQuads(m, true));
+        if (quads.isEmpty()) {
+            itemRenderer.renderStatic(stack, ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, pose, buffers, level, seed);
+            return;
+        }
+        pose.pushPose();
+        net.neoforged.neoforge.client.ClientHooks.handleCameraTransforms(pose, model, ItemDisplayContext.GROUND, false);
+        pose.translate(-0.5F, -0.5F, -0.5F);
+        // Lumps, chunks and ingots have no see-through pixels, so they skip the translucent buffer and its per-frame sort
+        VertexConsumer vc = buffers.getBuffer(lump ? Sheets.cutoutBlockSheet() : ItemBlockRenderTypes.getRenderType(stack, true));
+        Matrix4f m = pose.last().pose();
+        Matrix3f nm = pose.last().normal();
+        for (BakedQuad quad : quads) {
+            putQuad(vc, m, nm, quad, light);
+        }
+        pose.popPose();
+    }
+
+    /**
+     * Writes one baked quad, like {@code VertexConsumer.putBulkData} but without its per-quad stack allocation, and
+     * leaves out quads facing away from the camera (the item render types cull those anyway). The pose is camera
+     * relative, so a face points away when its normal and its first corner point the same way.
+     */
+    private static void putQuad(VertexConsumer vc, Matrix4f m, Matrix3f nm, BakedQuad quad, int light) {
+        int[] v = quad.getVertices();
+        Direction d = quad.getDirection();
+        float nx = nm.m00() * d.getStepX() + nm.m10() * d.getStepY() + nm.m20() * d.getStepZ();
+        float ny = nm.m01() * d.getStepX() + nm.m11() * d.getStepY() + nm.m21() * d.getStepZ();
+        float nz = nm.m02() * d.getStepX() + nm.m12() * d.getStepY() + nm.m22() * d.getStepZ();
+        float len = Mth.sqrt(nx * nx + ny * ny + nz * nz);
+        if (len > 1.0E-6F) {
+            nx /= len;
+            ny /= len;
+            nz /= len;
+        }
+        float x0 = Float.intBitsToFloat(v[0]), y0 = Float.intBitsToFloat(v[1]), z0 = Float.intBitsToFloat(v[2]);
+        if (nx * (m.m00() * x0 + m.m10() * y0 + m.m20() * z0 + m.m30())
+                + ny * (m.m01() * x0 + m.m11() * y0 + m.m21() * z0 + m.m31())
+                + nz * (m.m02() * x0 + m.m12() * y0 + m.m22() * z0 + m.m32()) > 0.0F) {
+            return;
+        }
+        int stride = v.length / 4;
+        for (int i = 0; i < 4; i++) {
+            int o = i * stride;
+            float x = Float.intBitsToFloat(v[o]), y = Float.intBitsToFloat(v[o + 1]), z = Float.intBitsToFloat(v[o + 2]);
+            int abgr = v[o + 3];
+            int argb = (abgr & 0xFF00FF00) | ((abgr & 0xFF) << 16) | ((abgr >> 16) & 0xFF);
+            int baked = v[o + 6];
+            int vl = Math.max(light & 0xFFFF, baked & 0xFFFF) | Math.max(light >>> 16, baked >>> 16) << 16;
+            vc.addVertex(m.m00() * x + m.m10() * y + m.m20() * z + m.m30(),
+                    m.m01() * x + m.m11() * y + m.m21() * z + m.m31(),
+                    m.m02() * x + m.m12() * y + m.m22() * z + m.m32(),
+                    argb, Float.intBitsToFloat(v[o + 4]), Float.intBitsToFloat(v[o + 5]),
+                    OverlayTexture.NO_OVERLAY, vl, nx, ny, nz);
+        }
+    }
+
+    private List<BakedQuad> collectQuads(BakedModel model, boolean flatOnly) {
+        List<BakedQuad> out = new ArrayList<>();
+        for (Direction side : SIDES) {
+            quadRandom.setSeed(42L);
+            for (BakedQuad q : model.getQuads(null, side, quadRandom)) {
+                if (q.isTinted()) {
+                    return List.of();
+                }
+                if (!flatOnly || q.getDirection() == Direction.NORTH || q.getDirection() == Direction.SOUTH) {
+                    out.add(q);
+                }
+            }
+        }
+        return List.copyOf(out);
     }
 
     /** Items that drop or bounce are drawn over the block in front, so include it to prevent early culling. */
     @Override
     public AABB getRenderBoundingBox(ClumpBeltBlockEntity belt) {
-        return new AABB(belt.getBlockPos()).inflate(1.0);
+        AABB box = new AABB(belt.getBlockPos());
+        return !belt.drops().isEmpty() || !belt.bounces().isEmpty()
+                ? box.inflate(1.0)
+                : box.inflate(0.25, 0.0, 0.25).expandTowards(0.0, 1.0, 0.0);
     }
 }

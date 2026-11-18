@@ -238,6 +238,9 @@ public class LavaIntakeBlock extends Block implements BucketPickup, LiquidBlockC
     /** Spawns lava pop particles above a lava-logged intake periodically. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!com.holeydigsite.util.GraphicsConfig.particle(random)) {
+            return;
+        }
         if (state.getValue(LAVALOGGED) && random.nextInt(6) == 0) {
             level.addParticle(ParticleTypes.LAVA, pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, 0, 0, 0);
         }

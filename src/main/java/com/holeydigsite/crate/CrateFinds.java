@@ -3,10 +3,13 @@ package com.holeydigsite.crate;
 import com.holeydigsite.HoleyDigsite;
 import com.holeydigsite.ledger.LedgerData;
 import com.holeydigsite.registry.ModItems;
+import com.holeydigsite.rush.GoldRush;
+import com.holeydigsite.rush.GoldRushDefs;
 import com.holeydigsite.site.SiteData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -50,6 +53,13 @@ public final class CrateFinds {
     public static ItemStack roll(ServerLevel level, BlockPos pos, String source, @Nullable Player owner) {
         if (!allowed(owner)) return ItemStack.EMPTY;
         rolls++;
+        MinecraftServer server = level.getServer();
+        if (server != null) GoldRush.touch(server, level.random);
+        boolean rush = GoldRush.active(server);
+        double multiplier = rush ? GoldRushDefs.get().findMultiplier() : 1.0;
+        LedgerData ledger = LedgerData.get(owner);
+        ledger.addFindRoll();
+        boolean forced = testOneIn <= 0 && !ledger.firstCrateDone() && ledger.findRolls() > GoldRushDefs.get().firstCrateRolls();
         List<CrateDefs.CrateTier> tiers = new ArrayList<>();
         for (CrateDefs.CrateTier t : CrateDefs.tiers().values()) {
             if (!t.old() && (testOneIn > 0 ? t.found() : t.findOneIn(source) > 0)) tiers.add(t);
@@ -67,17 +77,23 @@ public final class CrateFinds {
                 List<CrateDefs.CrateTier> siteSpecific = eligible.stream().filter(e -> !e.site().isEmpty()).toList();
                 CrateDefs.CrateTier t = siteSpecific.isEmpty() ? eligible.get(0) : siteSpecific.get(0);
                 Item item = BuiltInRegistries.ITEM.get(HoleyDigsite.id(t.id()));
-                if (item != Items.AIR) return CrateBlock.stack(item, true);
+                if (item != Items.AIR) {
+                    ledger.setFirstCrateDone(true);
+                    return CrateBlock.stack(item, true, rush);
+                }
             }
             return ItemStack.EMPTY;
         }
         List<CrateDefs.CrateTier> siteSpecific = eligible.stream().filter(e -> !e.site().isEmpty()).toList();
         List<CrateDefs.CrateTier> toRoll = siteSpecific.isEmpty() ? eligible : siteSpecific;
         int oneIn = toRoll.get(0).findOneIn(source);
-        if (oneIn > 0 && level.random.nextInt(oneIn) == 0) {
+        if (oneIn > 0 && (forced || level.random.nextDouble() * oneIn < multiplier)) {
             CrateDefs.CrateTier chosen = toRoll.get(level.random.nextInt(toRoll.size()));
             Item item = BuiltInRegistries.ITEM.get(HoleyDigsite.id(chosen.id()));
-            if (item != Items.AIR) return CrateBlock.stack(item, true);
+            if (item != Items.AIR) {
+                ledger.setFirstCrateDone(true);
+                return CrateBlock.stack(item, true, rush);
+            }
         }
         return ItemStack.EMPTY;
     }

@@ -1,0 +1,15 @@
+{
+  "machine": "holeydigsite:assembler",
+  "mode": "riveted_plate",
+  "inputs": [
+    {
+      "item": "holeydigsite:folkiron_plate",
+      "count": 4
+    }
+  ],
+  "result": {
+    "item": "holeydigsite:riveted_plate",
+    "count": 4
+  },
+  "ticks": 60
+}

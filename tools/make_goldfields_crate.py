@@ -200,6 +200,17 @@ def make_models():
     write_json(os.path.join(ASSETS, 'blockstates', 'goldfields_crate.json'), {"variants": variants})
 
 
+RUSH_FUNCTION = {
+    "function": "minecraft:set_components",
+    "components": {"holeydigsite:found_in_rush": True},
+    "conditions": [{
+        "condition": "minecraft:block_state_property",
+        "block": "holeydigsite:goldfields_crate",
+        "properties": {"rush": "true"}
+    }]
+}
+
+
 def make_loot_table():
     loot = {
         "type": "minecraft:block",
@@ -227,7 +238,8 @@ def make_loot_table():
                                 "components": {
                                     "holeydigsite:locked": True
                                 }
-                            }
+                            },
+                            RUSH_FUNCTION
                         ]
                     },
                     {
@@ -242,7 +254,8 @@ def make_loot_table():
                                     "locked": "false"
                                 }
                             }
-                        ]
+                        ],
+                        "functions": [RUSH_FUNCTION]
                     }
                 ],
                 "conditions": [
@@ -267,10 +280,10 @@ def make_crate_data():
             "epic": 4
         },
         "finds": {
-            "pan": 2000,
-            "sluice": 1440,
-            "drill": 1440,
-            "shovel": 3000
+            "pan": 1333,
+            "sluice": 960,
+            "drill": 960,
+            "shovel": 2000
         },
         "pools": {
             "common": [

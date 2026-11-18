@@ -4,6 +4,7 @@ import com.holeydigsite.HoleyDigsite;
 import com.holeydigsite.drill.DrillStatus;
 import com.holeydigsite.drill.MiningDrillBlock;
 import com.holeydigsite.drill.MiningDrillBlockEntity;
+import com.holeydigsite.skin.SkinModelProperties;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -18,6 +19,12 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.model.data.ModelData;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Turns the drill's auger. The block models leave it out; this draws {@link #AUGER} under the housing, with the drill's
@@ -30,16 +37,30 @@ public class MiningDrillRenderer implements BlockEntityRenderer<MiningDrillBlock
     private static final Direction[] SIDES = {null, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.UP, Direction.DOWN};
 
     private final RandomSource random = RandomSource.create();
+    private final Map<String, List<BakedQuad>> quadCache = new HashMap<>();
+    private BakedModel cachedModel;
 
     public MiningDrillRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override
+    public int getViewDistance() {
+        return (int) FloatingText.itemRange();
+    }
+
+    @Override
     public void render(MiningDrillBlockEntity drill, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         BlockState state = drill.getBlockState();
-        if (!(state.getBlock() instanceof MiningDrillBlock) || drill.getLevel() == null) {
+        if (!(state.getBlock() instanceof MiningDrillBlock) || drill.getLevel() == null
+                || !FloatingText.near(drill.getBlockPos(), FloatingText.itemRange())) {
             return;
         }
         BakedModel model = Minecraft.getInstance().getModelManager().getModel(AUGER);
+        if (model != cachedModel) {
+            cachedModel = model;
+            quadCache.clear();
+        }
+        String skinKey = drill.getSkinKey();
+        List<BakedQuad> quads = quadCache.computeIfAbsent(skinKey, key -> collectQuads(model, state, key));
         float angle = 0;
         if (state.getValue(MiningDrillBlock.STATUS) == DrillStatus.WORKING) {
             float speed = T1_DEGREES_PER_TICK * MiningDrillBlock.CYCLE_TICKS / MiningDrillBlock.cycleTicks(state);
@@ -50,12 +71,21 @@ public class MiningDrillRenderer implements BlockEntityRenderer<MiningDrillBlock
         pose.mulPose(Axis.YP.rotationDegrees(-angle));
         pose.translate(-0.5, 0, -0.5);
         VertexConsumer vc = buffers.getBuffer(RenderType.cutout());
-        var data = drill.getModelData();
-        for (Direction side : SIDES) {
-            for (BakedQuad quad : model.getQuads(state, side, random, data, null)) {
-                vc.putBulkData(pose.last(), quad, 1f, 1f, 1f, 1f, light, overlay);
-            }
+        PoseStack.Pose last = pose.last();
+        for (BakedQuad quad : quads) {
+            vc.putBulkData(last, quad, 1f, 1f, 1f, 1f, light, overlay);
         }
         pose.popPose();
+    }
+
+    private List<BakedQuad> collectQuads(BakedModel model, BlockState state, String skinKey) {
+        ModelData data = skinKey.isEmpty() ? ModelData.EMPTY
+                : ModelData.builder().with(SkinModelProperties.SKIN, skinKey).build();
+        List<BakedQuad> out = new ArrayList<>();
+        for (Direction side : SIDES) {
+            random.setSeed(42L);
+            out.addAll(model.getQuads(state, side, random, data, null));
+        }
+        return List.copyOf(out);
     }
 }

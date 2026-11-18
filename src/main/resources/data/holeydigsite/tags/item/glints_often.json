@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "holeydigsite:black_opal",
+    "holeydigsite:uncut_black_opal",
+    "holeydigsite:fire_opal",
+    "holeydigsite:uncut_fire_opal",
+    "holeydigsite:boulder_opal",
+    "holeydigsite:uncut_boulder_opal",
+    "holeydigsite:pink_diamond",
+    "holeydigsite:uncut_pink_diamond",
+    "holeydigsite:welcome_stranger"
+  ]
+}

@@ -416,6 +416,44 @@ public final class ModBlocks {
                     .sound(SoundType.WOOD)
                     .noOcclusion()));
 
+    public static final DeferredBlock<com.holeydigsite.machine.RollingMillBlock> ROLLING_MILL = BLOCKS.register("rolling_mill",
+            () -> new com.holeydigsite.machine.RollingMillBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
+
+    public static final DeferredBlock<com.holeydigsite.machine.PressBlock> PRESS = BLOCKS.register("press",
+            () -> new com.holeydigsite.machine.PressBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
+
+    public static final DeferredBlock<com.holeydigsite.machine.AssemblerBlock> ASSEMBLER = BLOCKS.register("assembler",
+            () -> new com.holeydigsite.machine.AssemblerBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
+
+    private static BlockBehaviour.Properties folkironDecor(SoundType sound) {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL)
+                .strength(3.0F, 6.0F)
+                .sound(sound);
+    }
+
+    public static final DeferredBlock<Block> RIVETED_PLATE = BLOCKS.registerSimpleBlock("riveted_plate", folkironDecor(SoundType.METAL));
+
+    public static final DeferredBlock<net.minecraft.world.level.block.SlabBlock> RIVETED_PLATE_SLAB = BLOCKS.register("riveted_plate_slab",
+            () -> new net.minecraft.world.level.block.SlabBlock(folkironDecor(SoundType.METAL)));
+
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> BOLTED_BEAM = BLOCKS.register("bolted_beam",
+            () -> new net.minecraft.world.level.block.RotatedPillarBlock(folkironDecor(SoundType.METAL)));
+
+    public static final DeferredBlock<Block> STUDDED_CRATE = BLOCKS.registerSimpleBlock("studded_crate", folkironDecor(SoundType.WOOD));
+
     public static final DeferredBlock<com.holeydigsite.block.OwnCropBlock> DUNE_MELON_CROP = BLOCKS.register("dune_melon_crop",
             () -> new com.holeydigsite.block.OwnCropBlock(crop(), () -> ModItems.DUNE_MELON_SEEDS.get()));
 

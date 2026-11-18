@@ -19,11 +19,8 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIONS_JSON = os.path.join(ROOT, "tools", "yard", "stations.json")
-DEVTESTS = os.path.join(ROOT, "devtests")
-DEVTEST_OUT = os.path.join(ROOT, "src", "main", "java", "com", "holeydigsite", "devtest")
 RUN_DIR = os.path.join(ROOT, "run-yard")
 TEST1_SAVES = r"C:\Users\Dewey\curseforge\minecraft\Instances\Test1\saves"
-YARD_CLASSES = ["TestYard.java"]
 
 SERVER_PROPERTIES = """# Minecraft server properties
 level-name=world
@@ -170,24 +167,8 @@ def main():
     with open(os.path.join(RUN_DIR, "yard_run.json"), "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=2)
 
-    # Copy TestYard.java into src/main/java/com/holeydigsite/devtest/
-    copied = []
-    code = 1
-    try:
-        os.makedirs(DEVTEST_OUT, exist_ok=True)
-        for name in YARD_CLASSES:
-            src = os.path.join(DEVTESTS, name)
-            dst = os.path.join(DEVTEST_OUT, name)
-            shutil.copyfile(src, dst)
-            copied.append(dst)
-
-        code = run_server(args.timeout)
-    finally:
-        for p in copied:
-            if os.path.isfile(p):
-                os.remove(p)
-        if os.path.isdir(DEVTEST_OUT) and not os.listdir(DEVTEST_OUT):
-            os.rmdir(DEVTEST_OUT)
+    # -PtestYard loads devtests/ (TestYard.java) alongside the mod, see build.gradle
+    code = run_server(args.timeout)
 
     # Inspect results
     if not os.path.isfile(result_file):

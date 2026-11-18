@@ -2,7 +2,7 @@
   "name": "crate.holeydigsite.collection.outback_crate",
   "look": "outback",
   "odds": {"common": 80, "rare": 16, "epic": 3, "legendary": 1},
-  "finds": {"pan": 2000, "sluice": 1440, "drill": 1440, "shovel": 3000},
+  "finds": {"pan": 1333, "sluice": 960, "drill": 960, "shovel": 2000},
   "site": "event_island",
   "pools": {
     "common": [

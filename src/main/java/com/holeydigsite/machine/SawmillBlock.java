@@ -38,14 +38,28 @@ public class SawmillBlock extends WaterProcessingBlock {
     private static final VoxelShape SHAPE = net.minecraft.world.phys.shapes.Shapes.block();
 
     public enum Mode implements StringRepresentable {
-        BEAM("beam"),
-        PIT_PROP("pit_prop");
+        BEAM("beam", "message.holeydigsite.sawmill.mode_beam"),
+        PIT_PROP("pit_prop", "message.holeydigsite.sawmill.mode_pit_prop");
 
         private final String name;
-        Mode(String name) { this.name = name; }
+        private final String messageKey;
+        Mode(String name, String messageKey) {
+            this.name = name;
+            this.messageKey = messageKey;
+        }
+
+        public String messageKey() { return messageKey; }
 
         @Override
         public String getSerializedName() { return name; }
+
+        @Nullable
+        public static Mode byName(String name) {
+            for (Mode m : values()) {
+                if (m.name.equals(name)) return m;
+            }
+            return null;
+        }
     }
 
     public static final EnumProperty<Mode> MODE = EnumProperty.create("mode", Mode.class);
@@ -103,15 +117,7 @@ public class SawmillBlock extends WaterProcessingBlock {
         if (player.isShiftKeyDown()) {
             Mode current = state.getValue(MODE);
             Mode next = current == Mode.BEAM ? Mode.PIT_PROP : Mode.BEAM;
-            if (!level.isClientSide) {
-                level.setBlock(pos, state.setValue(MODE, next), 3);
-                level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.6F, 1.2F);
-                String msgKey = next == Mode.BEAM ? "message.holeydigsite.sawmill.mode_beam" : "message.holeydigsite.sawmill.mode_pit_prop";
-                player.displayClientMessage(Component.translatable(msgKey), true);
-                if (level.getBlockEntity(pos) instanceof SawmillBlockEntity be) {
-                    be.checkStartRecipe();
-                }
-            }
+            applyMode(level, pos, state, MODE, next, player, next.messageKey());
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 

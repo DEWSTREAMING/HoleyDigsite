@@ -1,0 +1,15 @@
+{
+  "machine": "holeydigsite:assembler",
+  "mode": "riveted_plate_slab",
+  "inputs": [
+    {
+      "item": "holeydigsite:riveted_plate",
+      "count": 3
+    }
+  ],
+  "result": {
+    "item": "holeydigsite:riveted_plate_slab",
+    "count": 6
+  },
+  "ticks": 40
+}

@@ -242,6 +242,17 @@ public class ClumpBeltBlockEntity extends BlockEntity {
         super(ModBlockEntities.CLUMP_BELT.get(), pos, state);
     }
 
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && !level.isClientSide
+                && getBlockState().getBlock() instanceof ClumpBeltBlock beltBlock
+                && ClumpBeltBlock.running(getBlockState())
+                && getBlockState().getValue(ClumpBeltBlock.MODE) == BeltMode.BLOCKED) {
+            level.scheduleTick(worldPosition, beltBlock, ClumpBeltBlock.RECHECK_TICKS);
+        }
+    }
+
     // ------------------------------------------------------------------------------------------------
     // Queries
     // ------------------------------------------------------------------------------------------------
@@ -301,6 +312,11 @@ public class ClumpBeltBlockEntity extends BlockEntity {
         if (level != null && !level.isClientSide) {
             level.blockEntityChanged(worldPosition);
             sync();
+            BlockState state = getBlockState();
+            if (state.getBlock() instanceof ClumpBeltBlock b && ClumpBeltBlock.running(state)
+                    && state.getValue(ClumpBeltBlock.MODE) == BeltMode.BLOCKED) {
+                level.scheduleTick(worldPosition, b, 1);
+            }
         }
     }
 
@@ -424,6 +440,9 @@ public class ClumpBeltBlockEntity extends BlockEntity {
         if (!clumps.isEmpty()) {
             clumps.clear();
             contentsChanged();
+            if (level != null && !level.isClientSide) {
+                ClumpBeltBlock.wakeBlockedNeighbors(level, worldPosition);
+            }
         }
         return out;
     }
@@ -465,10 +484,13 @@ public class ClumpBeltBlockEntity extends BlockEntity {
     // ------------------------------------------------------------------------------------------------
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, ClumpBeltBlockEntity belt) {
+        boolean hadDrops = !belt.drops.isEmpty();
         belt.tickDrops(level, pos, state);
         boolean moved = belt.move(level, pos, state, true);
-        level.blockEntityChanged(pos); // mark the chunk for saving (no comparator update needed)
-        belt.updateMode(level, pos, state, moved);
+        if (moved || hadDrops) {
+            level.blockEntityChanged(pos); // mark the chunk for saving (no comparator update needed)
+        }
+        belt.updateMode(level, pos, state, moved || !belt.drops.isEmpty());
     }
 
     /** Filter Belt: does this item leave through the side (it matches and hasn't passed the middle yet)? */
@@ -584,6 +606,7 @@ public class ClumpBeltBlockEntity extends BlockEntity {
                     i--;
                     moved = true;
                     contentsChanged();
+                    ClumpBeltBlock.wakeBlockedNeighbors(level, pos);
                     continue; // the item behind sees the same "ahead"
                 }
                 if (server && splitter && side) {
@@ -754,24 +777,70 @@ public class ClumpBeltBlockEntity extends BlockEntity {
         if (!(state.getBlock() instanceof ClumpBeltBlock)) {
             return;
         }
-        BeltMode next = isEmpty() ? BeltMode.EMPTY : moved ? BeltMode.MOVING : BeltMode.BLOCKED;
-        if (state.getValue(ClumpBeltBlock.MODE) != next) {
+        BeltMode current = state.getValue(ClumpBeltBlock.MODE);
+        BeltMode next = isEmpty() ? BeltMode.EMPTY : (moved || !drops.isEmpty()) ? BeltMode.MOVING : BeltMode.BLOCKED;
+        if (current != next) {
             level.setBlock(pos, state.setValue(ClumpBeltBlock.MODE, next), Block.UPDATE_CLIENTS);
             sync(); // started or stopped: resync positions
+            if (next == BeltMode.BLOCKED && ClumpBeltBlock.running(state)) {
+                level.scheduleTick(pos, state.getBlock(),
+                        isBlockedByBelt(level, pos, state) ? ClumpBeltBlock.RECHECK_TICKS * 4 : ClumpBeltBlock.RECHECK_TICKS);
+            }
+            if (current == BeltMode.BLOCKED) {
+                ClumpBeltBlock.wakeBlockedNeighbors(level, pos);
+            }
         }
     }
 
-    /** Something arrived or was taken: wake the belt if it was empty, and tell clients. */
+    /** True when the front item is waiting on a blocked belt rather than an external target. */
+    boolean isBlockedByBelt(Level level, BlockPos pos, BlockState state) {
+        if (clumps.isEmpty() || state.getBlock() instanceof SplitterBeltBlock || state.getBlock() instanceof FilterBeltBlock) {
+            return false;
+        }
+        Clump front = clumps.get(0);
+        if (front.pos < LAST) {
+            return false;
+        }
+        Direction out = state.getValue(ClumpBeltBlock.FACING);
+        boolean downIncline = state.getBlock() instanceof DownInclineBeltBlock;
+        BlockPos targetPos = downIncline ? pos.relative(out).below() : pos.relative(out);
+        BlockState targetState = level.getBlockState(targetPos);
+        if (targetState.getBlock() instanceof ClumpBeltBlock
+                && targetState.getValue(ClumpBeltBlock.MODE) == BeltMode.BLOCKED
+                && level.getBlockEntity(targetPos) instanceof ClumpBeltBlockEntity next) {
+            return !next.canAccept(targetState, out.getOpposite());
+        }
+        if (!downIncline) {
+            BlockPos up = targetPos.above();
+            BlockState upState = level.getBlockState(up);
+            if (upState.getBlock() instanceof InclineBeltBlock
+                    && upState.getValue(ClumpBeltBlock.FACING) == out
+                    && upState.getValue(ClumpBeltBlock.MODE) == BeltMode.BLOCKED
+                    && level.getBlockEntity(up) instanceof ClumpBeltBlockEntity next) {
+                return !next.canAccept(upState, Direction.DOWN);
+            }
+        }
+        return false;
+    }
+
+    /** Something arrived or was taken: wake the belt if it was idle, and tell clients. */
     private void contentsChanged() {
         if (level == null || level.isClientSide) {
             return;
         }
         BlockState state = getBlockState();
-        if (state.getValue(ClumpBeltBlock.MODE) == BeltMode.EMPTY && !isEmpty()) {
+        BeltMode current = state.getValue(ClumpBeltBlock.MODE);
+        if ((current == BeltMode.EMPTY || (current == BeltMode.BLOCKED && ClumpBeltBlock.running(state))) && !isEmpty()) {
             level.setBlock(worldPosition, state.setValue(ClumpBeltBlock.MODE, BeltMode.MOVING), Block.UPDATE_CLIENTS);
-        } else if (isEmpty() && state.getValue(ClumpBeltBlock.MODE) != BeltMode.EMPTY && !ClumpBeltBlock.running(state)) {
-            // stopped belts don't tick, so nothing else would notice they became empty
+            if (current == BeltMode.BLOCKED) {
+                ClumpBeltBlock.wakeBlockedNeighbors(level, worldPosition);
+            }
+        } else if (isEmpty() && current != BeltMode.EMPTY && (!ClumpBeltBlock.running(state) || current == BeltMode.BLOCKED)) {
+            // idle belts have no ticker, so nothing else would notice they became empty
             level.setBlock(worldPosition, state.setValue(ClumpBeltBlock.MODE, BeltMode.EMPTY), Block.UPDATE_CLIENTS);
+            if (current == BeltMode.BLOCKED) {
+                ClumpBeltBlock.wakeBlockedNeighbors(level, worldPosition);
+            }
         }
         level.blockEntityChanged(worldPosition);
         sync();

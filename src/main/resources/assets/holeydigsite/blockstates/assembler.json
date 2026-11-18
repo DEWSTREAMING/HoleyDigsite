@@ -1,0 +1,244 @@
+{
+  "variants": {
+    "facing=north,mode=riveted_plate,water_powered=false,working=false": {
+      "model": "holeydigsite:block/assembler"
+    },
+    "facing=north,mode=riveted_plate,water_powered=false,working=true": {
+      "model": "holeydigsite:block/assembler_working"
+    },
+    "facing=north,mode=riveted_plate,water_powered=true,working=false": {
+      "model": "holeydigsite:block/assembler"
+    },
+    "facing=north,mode=riveted_plate,water_powered=true,working=true": {
+      "model": "holeydigsite:block/assembler_working"
+    },
+    "facing=north,mode=riveted_plate_slab,water_powered=false,working=false": {
+      "model": "holeydigsite:block/assembler"
+    },
+    "facing=north,mode=riveted_plate_slab,water_powered=false,working=true": {
+      "model": "holeydigsite:block/assembler_working"
+    },
+    "facing=north,mode=riveted_plate_slab,water_powered=true,working=false": {
+      "model": "holeydigsite:block/assembler"
+    },
+    "facing=north,mode=riveted_plate_slab,water_powered=true,working=true": {
+      "model": "holeydigsite:block/assembler_working"
+    },
+    "facing=north,mode=bolted_beam,water_powered=false,working=false": {
+      "model": "holeydigsite:block/assembler"
+    },
+    "facing=north,mode=bolted_beam,water_powered=false,working=true": {
+      "model": "holeydigsite:block/assembler_working"
+    },
+    "facing=north,mode=bolted_beam,water_powered=true,working=false": {
+      "model": "holeydigsite:block/assembler"
+    },
+    "facing=north,mode=bolted_beam,water_powered=true,working=true": {
+      "model": "holeydigsite:block/assembler_working"
+    },
+    "facing=north,mode=studded_crate,water_powered=false,working=false": {
+      "model": "holeydigsite:block/assembler"
+    },
+    "facing=north,mode=studded_crate,water_powered=false,working=true": {
+      "model": "holeydigsite:block/assembler_working"
+    },
+    "facing=north,mode=studded_crate,water_powered=true,working=false": {
+      "model": "holeydigsite:block/assembler"
+    },
+    "facing=north,mode=studded_crate,water_powered=true,working=true": {
+      "model": "holeydigsite:block/assembler_working"
+    },
+    "facing=east,mode=riveted_plate,water_powered=false,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 90
+    },
+    "facing=east,mode=riveted_plate,water_powered=false,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 90
+    },
+    "facing=east,mode=riveted_plate,water_powered=true,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 90
+    },
+    "facing=east,mode=riveted_plate,water_powered=true,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 90
+    },
+    "facing=east,mode=riveted_plate_slab,water_powered=false,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 90
+    },
+    "facing=east,mode=riveted_plate_slab,water_powered=false,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 90
+    },
+    "facing=east,mode=riveted_plate_slab,water_powered=true,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 90
+    },
+    "facing=east,mode=riveted_plate_slab,water_powered=true,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 90
+    },
+    "facing=east,mode=bolted_beam,water_powered=false,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 90
+    },
+    "facing=east,mode=bolted_beam,water_powered=false,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 90
+    },
+    "facing=east,mode=bolted_beam,water_powered=true,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 90
+    },
+    "facing=east,mode=bolted_beam,water_powered=true,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 90
+    },
+    "facing=east,mode=studded_crate,water_powered=false,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 90
+    },
+    "facing=east,mode=studded_crate,water_powered=false,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 90
+    },
+    "facing=east,mode=studded_crate,water_powered=true,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 90
+    },
+    "facing=east,mode=studded_crate,water_powered=true,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 90
+    },
+    "facing=south,mode=riveted_plate,water_powered=false,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 180
+    },
+    "facing=south,mode=riveted_plate,water_powered=false,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 180
+    },
+    "facing=south,mode=riveted_plate,water_powered=true,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 180
+    },
+    "facing=south,mode=riveted_plate,water_powered=true,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 180
+    },
+    "facing=south,mode=riveted_plate_slab,water_powered=false,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 180
+    },
+    "facing=south,mode=riveted_plate_slab,water_powered=false,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 180
+    },
+    "facing=south,mode=riveted_plate_slab,water_powered=true,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 180
+    },
+    "facing=south,mode=riveted_plate_slab,water_powered=true,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 180
+    },
+    "facing=south,mode=bolted_beam,water_powered=false,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 180
+    },
+    "facing=south,mode=bolted_beam,water_powered=false,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 180
+    },
+    "facing=south,mode=bolted_beam,water_powered=true,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 180
+    },
+    "facing=south,mode=bolted_beam,water_powered=true,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 180
+    },
+    "facing=south,mode=studded_crate,water_powered=false,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 180
+    },
+    "facing=south,mode=studded_crate,water_powered=false,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 180
+    },
+    "facing=south,mode=studded_crate,water_powered=true,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 180
+    },
+    "facing=south,mode=studded_crate,water_powered=true,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 180
+    },
+    "facing=west,mode=riveted_plate,water_powered=false,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 270
+    },
+    "facing=west,mode=riveted_plate,water_powered=false,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 270
+    },
+    "facing=west,mode=riveted_plate,water_powered=true,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 270
+    },
+    "facing=west,mode=riveted_plate,water_powered=true,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 270
+    },
+    "facing=west,mode=riveted_plate_slab,water_powered=false,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 270
+    },
+    "facing=west,mode=riveted_plate_slab,water_powered=false,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 270
+    },
+    "facing=west,mode=riveted_plate_slab,water_powered=true,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 270
+    },
+    "facing=west,mode=riveted_plate_slab,water_powered=true,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 270
+    },
+    "facing=west,mode=bolted_beam,water_powered=false,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 270
+    },
+    "facing=west,mode=bolted_beam,water_powered=false,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 270
+    },
+    "facing=west,mode=bolted_beam,water_powered=true,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 270
+    },
+    "facing=west,mode=bolted_beam,water_powered=true,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 270
+    },
+    "facing=west,mode=studded_crate,water_powered=false,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 270
+    },
+    "facing=west,mode=studded_crate,water_powered=false,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 270
+    },
+    "facing=west,mode=studded_crate,water_powered=true,working=false": {
+      "model": "holeydigsite:block/assembler",
+      "y": 270
+    },
+    "facing=west,mode=studded_crate,water_powered=true,working=true": {
+      "model": "holeydigsite:block/assembler_working",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,317 @@
+{
+  "about": [
+    "Who writes which generated file. Every tools/make_*.py must be listed here; tools/check_data.py (code 'owner') fails when",
+    "two generators claim the same file. Scripts in tools/archive are history and are not listed.",
+    "outputs: files the script creates and fully rewrites (one owner per file). edits: shared files it changes in place.",
+    "exclude: patterns taken out of this script's outputs. * stays inside one folder, ** crosses folders.",
+    "{assets} = src/main/resources/assets/holeydigsite, {data} = src/main/resources/data/holeydigsite, {tier} = every tier id.",
+    "args / run: how 'python tools/owners.py --run' starts the script in its throwaway copy (run false = never started there).",
+    "optional: its outputs are not kept in the project, so matching no file is fine."
+  ],
+  "generators": {
+    "make_tiers.py": {
+      "makes": "shop entries and forge recipes of every tier, tier tags and names, the files in tools/overrides",
+      "outputs": [
+        "{data}/holeydigsite/shop_items/{tier}.json",
+        "{data}/holeydigsite/forge_recipes/{tier}.json",
+        "{data}/holeydigsite/forge_recipes/{tier}_orchremia.json",
+        "{data}/holeydigsite/forge_recipes/{tier}_silvane.json",
+        "tools/tiers_manifest.json"
+      ],
+      "edits": [
+        "{assets}/lang/en_us.json",
+        "src/main/resources/data/*/tags/block/**/*.json"
+      ],
+      "note": "Files of clone tiers (models, textures, blockstates, loot) are listed in tools/tiers_manifest.json, not here. There are none today."
+    },
+    "make_particles.py": {
+      "makes": "the Cinematic particle sprites (gold glint, ember)",
+      "outputs": [
+        "{assets}/textures/particle/*.png",
+        "{assets}/textures/misc/soft_shadow.png"
+      ]
+    },
+    "make_cinematic_pack.py": {
+      "makes": "the built-in Cinematic texture pack: animations that step today, blended (not belts or drills)",
+      "outputs": [
+        "src/main/resources/resourcepacks/cinematic/**"
+      ]
+    },
+    "make_potato_pack.py": {
+      "makes": "the built-in Potato texture pack: animations that blend between frames, without the blending",
+      "outputs": [
+        "src/main/resources/resourcepacks/potato/**"
+      ]
+    },
+    "make_skins.py": {
+      "makes": "every skin texture in every wear, and the preview sheets",
+      "outputs": [
+        "{assets}/textures/block/skin/**/*.png",
+        "{assets}/textures/block/skin/**/*.png.mcmeta",
+        "tools/skin_previews/*.png"
+      ],
+      "exclude": [
+        "**/*_s.png",
+        "**/*_s.png.mcmeta",
+        "{assets}/textures/block/skin/*/glow/**",
+        "tools/skin_previews/wear_d_*.png",
+        "tools/skin_previews/all_skins_compare.png"
+      ]
+    },
+    "make_skin_wear_d.py": {
+      "makes": "the wear look (imported by make_skins.py); run by itself it only draws three preview sheets",
+      "outputs": ["tools/skin_previews/wear_d_*.png"],
+      "optional": true
+    },
+    "make_pbr.py": {
+      "makes": "specular maps (_s) of every texture and the glow layers of skins",
+      "outputs": [
+        "{assets}/textures/**/*_s.png",
+        "{assets}/textures/**/*_s.png.mcmeta",
+        "{assets}/textures/block/skin/*/glow/**"
+      ]
+    },
+    "make_coin_textures.py": {
+      "makes": "coin and crown item textures",
+      "outputs": [
+        "{assets}/textures/item/copper_coin.png",
+        "{assets}/textures/item/silver_coin.png",
+        "{assets}/textures/item/gold_coin.png",
+        "{assets}/textures/item/platinum_coin.png",
+        "{assets}/textures/item/ruby_crown.png"
+      ]
+    },
+    "make_ingot_models.py": {
+      "makes": "ingot and Mint Bar models and textures",
+      "outputs": [
+        "{assets}/models/item/*_ingot.json",
+        "{assets}/models/item/*_ingot_?.json",
+        "{assets}/models/item/ingot_size_?.json",
+        "{assets}/models/item/mint_bar.json",
+        "{assets}/textures/item/ingot/*.png"
+      ],
+      "exclude": ["**/*_s.png"]
+    },
+    "make_lump_models.py": {
+      "makes": "clump and metal chunk models and textures",
+      "outputs": [
+        "{assets}/models/item/chunk_shape_*.json",
+        "{assets}/models/item/*_chunk_small.json",
+        "{assets}/models/item/*_chunk_medium.json",
+        "{assets}/models/item/*_chunk_large.json",
+        "{assets}/models/item/dirt_clump.json",
+        "{assets}/models/item/dirt_clump_*.json",
+        "{assets}/models/item/gravel_clump.json",
+        "{assets}/models/item/sand_clump.json",
+        "{assets}/textures/item/chunk/*.png",
+        "{assets}/textures/item/lump/*.png"
+      ],
+      "exclude": ["**/*_s.png"]
+    },
+    "make_derrick_drill.py": {
+      "makes": "the derrick shape of every drill model, the auger, bit and lantern textures",
+      "outputs": [
+        "{assets}/models/block/mining_drill_auger.json",
+        "{assets}/textures/block/mining_drill_bit.png",
+        "{assets}/textures/block/mining_drill_bit_working.png",
+        "{assets}/textures/block/mining_drill_lantern_*.png"
+      ],
+      "exclude": ["**/*_s.png"],
+      "edits": [
+        "{assets}/models/block/mining_drill_lower*.json",
+        "{assets}/models/block/mining_drill_upper_*.json",
+        "{assets}/models/block/mining_drill_t?_lower*.json",
+        "{assets}/models/block/mining_drill_t?_upper_*.json",
+        "{assets}/models/item/mining_drill.json",
+        "{assets}/models/item/mining_drill_t?.json"
+      ]
+    },
+    "make_gold_statue.py": {
+      "makes": "Golden Drill Statue model and textures (rerun after make_derrick_drill.py)",
+      "outputs": [
+        "{assets}/models/block/golden_drill_statue.json",
+        "{assets}/textures/block/golden_drill_statue_*.png"
+      ],
+      "exclude": ["**/*_s.png"]
+    },
+    "make_sluice_model.py": {
+      "makes": "Miniature Sluice Model",
+      "outputs": ["{assets}/models/block/sluice_model.json"]
+    },
+    "make_long_sluice.py": {
+      "makes": "long sluice (Tier 2) models, blockstate, item model, previews",
+      "outputs": [
+        "{assets}/models/block/sluice_box_t2_*.json",
+        "{assets}/models/block/sluice_upgrade_long_*.json",
+        "{assets}/models/item/sluice_box_t2.json",
+        "{assets}/blockstates/sluice_box_t2.json",
+        "docs/preview/phase29/long_sluice_*.png"
+      ]
+    },
+    "make_mold_metal.py": {
+      "makes": "cast metal tops of the molds, the Casting Mold's pouring lip",
+      "outputs": ["{assets}/textures/block/metal_*.png"],
+      "exclude": ["**/*_s.png"],
+      "edits": ["{assets}/models/block/casting_mold_t2.json"]
+    },
+    "make_event_pan_fills.py": {
+      "makes": "pan fill models of the event dirts and their blockstate variants",
+      "outputs": [
+        "{assets}/models/block/pan_fill_?_mullock.json",
+        "{assets}/models/block/pan_fill_?_opal_clay.json",
+        "{assets}/models/block/pan_fill_?_red_dirt.json",
+        "{assets}/models/block/large_pan_fill_?_mullock.json",
+        "{assets}/models/block/large_pan_fill_?_opal_clay.json",
+        "{assets}/models/block/large_pan_fill_?_red_dirt.json"
+      ],
+      "edits": [
+        "{assets}/blockstates/pan.json",
+        "{assets}/blockstates/large_pan.json"
+      ]
+    },
+    "make_gem_shapes.py": {
+      "makes": "sapphire and topaz item textures, cut and uncut",
+      "outputs": [
+        "{assets}/textures/item/sapphire_*.png",
+        "{assets}/textures/item/topaz_*.png",
+        "{assets}/textures/item/uncut_sapphire_*.png",
+        "{assets}/textures/item/uncut_topaz_*.png"
+      ],
+      "exclude": ["**/*_s.png"]
+    },
+    "make_goldfields_crate.py": {
+      "makes": "Goldfields Crate textures, models, blockstate, loot table and crate file",
+      "outputs": [
+        "{assets}/textures/block/goldfields_crate_*.png",
+        "{assets}/textures/block/goldfields_padlock.png",
+        "{assets}/models/block/goldfields_crate*.json",
+        "{assets}/models/item/goldfields_crate.json",
+        "{assets}/blockstates/goldfields_crate.json",
+        "{data}/crates/goldfields_crate.json",
+        "{data}/loot_table/blocks/goldfields_crate.json"
+      ],
+      "exclude": ["**/*_s.png"]
+    },
+    "make_guide_clips.py": {
+      "makes": "Field Guide clip sheets and stills, the Field Guide item",
+      "outputs": [
+        "{assets}/textures/gui/field_guide/*.png",
+        "{assets}/textures/item/field_guide.png",
+        "{assets}/models/item/field_guide.json"
+      ],
+      "edits": ["{assets}/field_guide/pages/*.json"],
+      "args": ["--stills"],
+      "note": "--stills replaces the recorded clips of six pages with the plain stills. Only use it for a new page."
+    },
+    "make_world.py": {
+      "makes": "the starting world: sites, store layouts, structures (through make_world.sh)",
+      "outputs": [
+        "{data}/event_island.json",
+        "{data}/site/*.json",
+        "{data}/store_layout/*.json",
+        "{data}/structure/store/*.nbt",
+        "{data}/structure/plot/*.nbt",
+        "{data}/structure/event/*.nbt",
+        "tools/world_snbt/**"
+      ],
+      "args": ["{sandbox}/pack"],
+      "note": "The .nbt files come from make_world.sh (NbtTool), which also writes into the pack repo."
+    },
+    "make_fixups.py": {
+      "makes": "block fix-ups for existing worlds",
+      "outputs": ["{data}/world_fixups/*.json"],
+      "exclude": ["{data}/world_fixups/signs_*.json"],
+      "run": false
+    },
+    "make_sign_fixups.py": {
+      "makes": "sign text fix-ups for existing worlds",
+      "outputs": ["{data}/world_fixups/signs_*.json"],
+      "run": false
+    },
+    "make_phase37_assets.py": {
+      "makes": "Rolling Mill and Press textures, models, blockstates, loot tables, the plate, nail and bolt items, and the preview sheet",
+      "outputs": [
+        "{assets}/textures/block/rolling_mill_*.png",
+        "{assets}/textures/block/press_*.png",
+        "{assets}/textures/item/*_plate.png",
+        "{assets}/textures/item/folkiron_nail.png",
+        "{assets}/textures/item/folkiron_bolt.png",
+        "{assets}/models/block/rolling_mill*.json",
+        "{assets}/models/block/press*.json",
+        "{assets}/models/item/rolling_mill.json",
+        "{assets}/models/item/press.json",
+        "{assets}/models/item/*_plate.json",
+        "{assets}/models/item/folkiron_nail.json",
+        "{assets}/models/item/folkiron_bolt.json",
+        "{assets}/blockstates/rolling_mill.json",
+        "{assets}/blockstates/press.json",
+        "{data}/loot_table/blocks/rolling_mill.json",
+        "{data}/loot_table/blocks/press.json",
+        "docs/preview/phase37/workshop.png"
+      ],
+      "exclude": [
+        "{assets}/models/item/riveted_plate.json",
+        "{assets}/textures/block/*_s.png",
+        "{assets}/textures/block/*_s.png.mcmeta"
+      ]
+    },
+    "make_assembler_assets.py": {
+      "makes": "Assembler textures, models, blockstate, loot table and the preview sheet",
+      "outputs": [
+        "{assets}/textures/block/assembler_*.png",
+        "{assets}/models/block/assembler*.json",
+        "{assets}/models/item/assembler.json",
+        "{assets}/blockstates/assembler.json",
+        "{data}/loot_table/blocks/assembler.json",
+        "docs/preview/assembler/assembler.png"
+      ],
+      "exclude": [
+        "{assets}/textures/block/*_s.png",
+        "{assets}/textures/block/*_s.png.mcmeta"
+      ]
+    },
+    "make_decor_assets.py": {
+      "makes": "Riveted Plate, Riveted Plate Slab, Bolted Beam and Studded Crate textures, models, blockstates, loot tables and the preview sheet",
+      "outputs": [
+        "{assets}/textures/block/riveted_plate.png",
+        "{assets}/textures/block/bolted_beam_*.png",
+        "{assets}/textures/block/studded_crate_*.png",
+        "{assets}/models/block/riveted_plate*.json",
+        "{assets}/models/block/bolted_beam*.json",
+        "{assets}/models/block/studded_crate.json",
+        "{assets}/models/item/riveted_plate*.json",
+        "{assets}/models/item/bolted_beam.json",
+        "{assets}/models/item/studded_crate.json",
+        "{assets}/blockstates/riveted_plate*.json",
+        "{assets}/blockstates/bolted_beam.json",
+        "{assets}/blockstates/studded_crate.json",
+        "{data}/loot_table/blocks/riveted_plate*.json",
+        "{data}/loot_table/blocks/bolted_beam.json",
+        "{data}/loot_table/blocks/studded_crate.json",
+        "docs/preview/polish/decor.png"
+      ],
+      "exclude": [
+        "{assets}/textures/block/*_s.png"
+      ]
+    },
+    "make_goldfields_preview.py": {
+      "makes": "preview sheet of the Goldfields skins and crate",
+      "outputs": ["docs/preview/goldfields/in_game_look.png"]
+    },
+    "make_flawless_preview.py": {
+      "makes": "preview of the flawless gem",
+      "outputs": ["docs/preview/quick1/flawless_gem.png"]
+    },
+    "make_logo_variants.py": {
+      "makes": "helper and pack logos, into build/logos or a folder you name",
+      "outputs": ["build/logos/*.png"],
+      "run": false
+    },
+    "make_test_yard.py": {
+      "makes": "the Test Yard world and its checklist",
+      "outputs": ["docs/test-yard/*.md"],
+      "exclude": ["docs/test-yard/fixes-*.md"],
+      "run": false
+    }
+  }
+}

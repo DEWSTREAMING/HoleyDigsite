@@ -24,6 +24,7 @@ public final class ModCommands {
         com.holeydigsite.shop.custom.DisplayCommands.register(dispatcher);
         SkinCommands.register(dispatcher);
         com.holeydigsite.crate.CrateCommands.register(dispatcher);
+        com.holeydigsite.rush.RushCommands.register(dispatcher);
         com.holeydigsite.contract.ContractCommands.register(dispatcher);
         com.holeydigsite.hub.HubCommands.register(dispatcher);
     }

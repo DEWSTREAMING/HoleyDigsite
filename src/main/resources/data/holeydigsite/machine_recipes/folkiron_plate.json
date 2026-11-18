@@ -1,0 +1,12 @@
+{
+  "machine": "holeydigsite:rolling_mill",
+  "ingredient": {
+    "item": "holeydigsite:folkiron_ingot",
+    "count": 1
+  },
+  "result": {
+    "item": "holeydigsite:folkiron_plate",
+    "count": 1
+  },
+  "ticks": 60
+}

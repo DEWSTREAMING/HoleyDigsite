@@ -56,6 +56,9 @@ public final class LedgerData implements INBTSerializable<CompoundTag> {
     /** Collection items the player has had, as {@code crate_id/kind:id} (see {@link com.holeydigsite.crate.Collections}). */
     private final Set<String> collected = new LinkedHashSet<>();
     private boolean collectionsScanned;
+    /** Find rolls made while crates were on, and whether the first crate was found (or the player already had crates). */
+    private long findRolls;
+    private boolean firstCrateDone;
 
     // Records (Phase Quick 1)
     private int heaviestGemGrams;
@@ -254,6 +257,10 @@ public final class LedgerData implements INBTSerializable<CompoundTag> {
 
     public Set<String> collected() { return collected; }
     public boolean markCollected(String key) { return collected.add(key); }
+    public long findRolls() { return findRolls; }
+    public void addFindRoll() { findRolls++; }
+    public boolean firstCrateDone() { return firstCrateDone; }
+    public void setFirstCrateDone(boolean done) { this.firstCrateDone = done; }
     public boolean collectionsScanned() { return collectionsScanned; }
     public void setCollectionsScanned(boolean scanned) { this.collectionsScanned = scanned; }
 
@@ -296,6 +303,8 @@ public final class LedgerData implements INBTSerializable<CompoundTag> {
         this.skinsMigrated = true;
         this.collected.clear();
         this.collectionsScanned = true;
+        this.findRolls = 0;
+        this.firstCrateDone = false;
         this.contracts.clear();
         this.heaviestGemGrams = 0;
         this.heaviestGemKind = "";
@@ -440,6 +449,8 @@ public final class LedgerData implements INBTSerializable<CompoundTag> {
         this.collected.clear();
         this.collected.addAll(other.collected);
         this.collectionsScanned = other.collectionsScanned;
+        this.findRolls = other.findRolls;
+        this.firstCrateDone = other.firstCrateDone;
         this.heaviestGemGrams = other.heaviestGemGrams;
         this.heaviestGemKind = other.heaviestGemKind;
         this.heaviestChunkGrams = other.heaviestChunkGrams;
@@ -517,6 +528,8 @@ public final class LedgerData implements INBTSerializable<CompoundTag> {
         }
         tag.put("Collected", coll);
         tag.putBoolean("CollectionsScanned", collectionsScanned);
+        tag.putLong("FindRolls", findRolls);
+        tag.putBoolean("FirstCrateDone", firstCrateDone);
         CompoundTag rec = new CompoundTag();
         rec.putInt("HeaviestGemGrams", heaviestGemGrams);
         rec.putString("HeaviestGemKind", heaviestGemKind);
@@ -632,5 +645,7 @@ public final class LedgerData implements INBTSerializable<CompoundTag> {
             this.collected.add(coll.getString(i));
         }
         this.collectionsScanned = tag.getBoolean("CollectionsScanned");
+        this.findRolls = tag.getLong("FindRolls");
+        this.firstCrateDone = tag.contains("FirstCrateDone") ? tag.getBoolean("FirstCrateDone") : !collected.isEmpty();
     }
 }

@@ -103,6 +103,9 @@ public final class ClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.THRESHING_DRUM.get(), WaterMachineRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ROPE_MACHINE.get(), WaterMachineRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SAWMILL.get(), WaterMachineRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ROLLING_MILL.get(), WaterMachineRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.PRESS.get(), WaterMachineRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ASSEMBLER.get(), WaterMachineRenderer::new);
     }
 
     @SubscribeEvent
@@ -122,6 +125,9 @@ public final class ClientSetup {
         event.register(WaterMachineRenderer.THRESHING_DRUM_ROTOR);
         event.register(WaterMachineRenderer.ROPE_MACHINE_WHEEL);
         event.register(WaterMachineRenderer.SAWMILL_BLADE);
+        event.register(WaterMachineRenderer.ROLLING_MILL_ROLLER);
+        event.register(WaterMachineRenderer.PRESS_HAMMER);
+        event.register(WaterMachineRenderer.ASSEMBLER_ARM);
     }
 
     @SubscribeEvent

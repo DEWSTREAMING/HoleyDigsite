@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "holeydigsite:block/bolted_beam_end",
+    "side": "holeydigsite:block/bolted_beam_side"
+  }
+}

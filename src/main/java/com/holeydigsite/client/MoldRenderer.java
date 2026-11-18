@@ -20,14 +20,25 @@ public class MoldRenderer implements BlockEntityRenderer<MoldBlockEntity> {
     private record Cached(int target, Object metal, int grams, boolean solid, Component label) {}
     private final WeakHashMap<MoldBlockEntity, Cached> cache = new WeakHashMap<>();
 
+    /** Game time (with partial tick) at which a mold was seen going solid, per block entity. -1 for a mold first seen solid. */
+    private final WeakHashMap<MoldBlockEntity, float[]> casts = new WeakHashMap<>();
+
     public MoldRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override
+    public int getViewDistance() {
+        return (int) FloatingText.textRange();
+    }
+
+    @Override
     public void render(MoldBlockEntity m, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        boolean solid = m.getBlockState().getValue(MoldBlock.SOLID);
+        if (com.holeydigsite.util.GraphicsConfig.cinematic() && m.getLevel() != null) {
+            glow(m, solid, partialTick, pose, buffers);
+        }
         if (!FloatingText.focused(m.getBlockPos(), 0.3)) {
             return;
         }
-        boolean solid = m.getBlockState().getValue(MoldBlock.SOLID);
         Cached k = cache.get(m);
         if (k == null || k.target != m.target() || !Objects.equals(k.metal, m.metal()) || k.grams != m.grams() || k.solid != solid) {
             Component label;
@@ -42,5 +53,30 @@ public class MoldRenderer implements BlockEntityRenderer<MoldBlockEntity> {
             cache.put(m, k);
         }
         FloatingText.draw(pose, buffers, k.label, 0.5, 0.55, 0.5, FloatingText.labelScale(m.getBlockPos()), light);
+    }
+
+    /**
+     * A freshly cast ingot glows and cools over {@link MoltenFx#COOL_TICKS}. The client only sees the mold turn solid, so
+     * the time is taken from that change; a mold that is already solid when it comes into view does not glow.
+     */
+    private void glow(MoldBlockEntity m, boolean solid, float partialTick, PoseStack pose, MultiBufferSource buffers) {
+        float now = m.getLevel().getGameTime() + partialTick;
+        float[] seen = casts.get(m);
+        if (seen == null) {
+            seen = new float[]{solid ? 0 : 1, -1};
+            casts.put(m, seen);
+        }
+        boolean wasSolid = seen[0] == 0;
+        if (solid && !wasSolid) {
+            seen[1] = now;
+        }
+        seen[0] = solid ? 0 : 1;
+        if (!solid || seen[1] < 0 || m.getBlockState().getValue(MoldBlock.METAL) == com.holeydigsite.forge.MoltenMetal.NONE) {
+            return;
+        }
+        float heat = 1.0F - (now - seen[1]) / MoltenFx.COOL_TICKS;
+        if (heat > 0) {
+            MoltenFx.ingotGlow(pose, buffers, m.getBlockState().getValue(MoldBlock.LEVEL), heat);
+        }
     }
 }

@@ -44,6 +44,9 @@
     "42": "holeydigsite:rope_machine",
     "43": "holeydigsite:sawmill",
     "44": "holeydigsite:hemp_seeds",
-    "45": "minecraft:oak_sapling"
+    "45": "minecraft:oak_sapling",
+    "46": "holeydigsite:rolling_mill",
+    "47": "holeydigsite:press",
+    "48": "holeydigsite:assembler"
   }
 }

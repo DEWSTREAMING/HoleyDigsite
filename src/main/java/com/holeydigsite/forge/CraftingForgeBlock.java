@@ -269,7 +269,7 @@ public class CraftingForgeBlock extends BaseEntityBlock implements WaterNetworkB
                 default -> 1 - wx;
             };
             double y = hit.y - pos.getY();
-            return depth <= 1.0E-4 && lat > 5.0 / 16.0 && lat < 11.0 / 16.0 && y >= 10.5 / 16.0 && y < 14.5 / 16.0;
+            return depth <= 1.0E-4 && lat > 4.0 / 16.0 && lat < 12.0 / 16.0 && y >= 10.0 / 16.0 && y < 15.0 / 16.0;
         }
         if (HANDLE_SIDE.equals(HANDLE)) {
             // the hit in the frame of the north facing model, in blocks: lx 0 is the viewer's right edge, lz 0 the front
@@ -287,7 +287,7 @@ public class CraftingForgeBlock extends BaseEntityBlock implements WaterNetworkB
                 default -> 1 - wx;
             };
             double y = hit.y - pos.getY();
-            return lx <= 1.0E-4 && lz > 5.0 / 16.0 && lz < 11.0 / 16.0 && y >= 10.5 / 16.0 && y < 14.5 / 16.0;
+            return lx <= 1.0E-4 && lz > 4.0 / 16.0 && lz < 12.0 / 16.0 && y >= 10.0 / 16.0 && y < 15.0 / 16.0;
         }
         double local = switch (facing) {
             case NORTH -> hit.z - pos.getZ();
@@ -561,10 +561,16 @@ public class CraftingForgeBlock extends BaseEntityBlock implements WaterNetworkB
     /** Embers while lit, sparks and flames around the basin while casting. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!com.holeydigsite.util.GraphicsConfig.particle(random)) {
+            return;
+        }
         if (!state.getValue(LIT)) {
             return;
         }
         double x = pos.getX() + 0.5, y = pos.getY() + 1.0, z = pos.getZ() + 0.5;
+        if (com.holeydigsite.util.GraphicsConfig.cinematic()) {
+            com.holeydigsite.util.MachineFx.forge(level, pos, state.getValue(CASTING), random);
+        }
         if (state.getValue(CASTING)) {
             for (int i = 0; i < 4; i++) {
                 level.addParticle(ParticleTypes.ELECTRIC_SPARK, x + (random.nextDouble() - 0.5) * 0.6, y + 0.05,

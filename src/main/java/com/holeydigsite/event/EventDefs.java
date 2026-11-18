@@ -241,7 +241,7 @@ public final class EventDefs {
                 Map<String, EventDef> map = new LinkedHashMap<>();
                 for (Map.Entry<ResourceLocation, Resource> entry : rm.listResources("events",
                         loc -> loc.getNamespace().equals(HoleyDigsite.MODID) && loc.getPath().endsWith(".json")
-                                && !loc.getPath().endsWith("index.json")).entrySet()) {
+                                && !loc.getPath().endsWith("index.json") && !loc.getPath().endsWith("gold_rush.json")).entrySet()) {
                     String path = entry.getKey().getPath();
                     String id = path.substring("events/".length(), path.length() - ".json".length());
                     try (Reader r = entry.getValue().openAsReader()) {

@@ -77,6 +77,15 @@ public final class CrateRolls {
     }
 
     @Nullable
+    public static Roll roll(CrateDefs.CrateTier tier, RandomSource random, boolean rush) {
+        if (rush) {
+            com.holeydigsite.rush.GoldRushDefs.Def d = com.holeydigsite.rush.GoldRushDefs.get();
+            return roll(tier.rushed(d.epicMultiplier(), d.legendaryMultiplier()), random);
+        }
+        return roll(tier, random);
+    }
+
+    @Nullable
     public static Roll roll(CrateDefs.CrateTier tier, RandomSource random) {
         String rolled = rollRarity(tier, random);
         String rarity = poolRarity(tier, rolled);
@@ -110,6 +119,7 @@ public final class CrateRolls {
         LedgerData data = LedgerData.get(sp);
         CrateDefs.Entry e = roll.entry();
         CrateCollections.record(sp, roll.tier(), e);
+        data.setFirstCrateDone(true);
         Outcome out;
         switch (e.kind()) {
             case SKIN -> {

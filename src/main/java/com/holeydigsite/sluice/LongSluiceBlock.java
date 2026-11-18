@@ -296,6 +296,9 @@ public class LongSluiceBlock extends SluiceBoxBlock {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!com.holeydigsite.util.GraphicsConfig.particle(random)) {
+            return;
+        }
         if (state.getValue(PART) != SluicePart.CHUTE) {
             super.animateTick(state, level, pos, random);
         }

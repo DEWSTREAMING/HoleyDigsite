@@ -154,6 +154,9 @@ public class SprinklerBlock extends BaseEntityBlock implements WaterNetworkBlock
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!com.holeydigsite.util.GraphicsConfig.particle(random)) {
+            return;
+        }
         if (state.getValue(WATER_POWERED)) {
             for (int i = 0; i < 3; i++) {
                 double px = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.2;

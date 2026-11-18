@@ -49,8 +49,11 @@ public class HoleyDigsite {
     public HoleyDigsite(IEventBus modEventBus, net.neoforged.fml.ModContainer container) {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, com.holeydigsite.team.TeamConfig.SPEC);
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, com.holeydigsite.crate.CrateConfig.SPEC, "holeydigsite-crates.toml");
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, com.holeydigsite.util.GraphicsConfig.SPEC, "holeydigsite-client.toml");
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, com.holeydigsite.rush.GoldRushConfig.SPEC, "holeydigsite-goldrush.toml");
         ModDataComponents.DATA_COMPONENTS.register(modEventBus);
         com.holeydigsite.effect.ModEffects.EFFECTS.register(modEventBus);
+        com.holeydigsite.registry.ModParticles.PARTICLES.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);

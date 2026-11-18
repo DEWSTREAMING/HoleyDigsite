@@ -593,7 +593,7 @@ public class PhaseFourteenTests {
             n++;
         }
         check(h, n == 8, "8 sites (home, 3 plots, 3 kiosks, the event store): " + n);
-        check(h, SiteDefs.layout(HOME_LAYOUT).size() == 45, "home shows the 45 home catalogue items");
+        check(h, SiteDefs.layout(HOME_LAYOUT).size() == 48, "home shows the 48 home catalogue items");
         h.succeed();
     }
 }

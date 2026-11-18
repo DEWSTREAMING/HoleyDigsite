@@ -13,6 +13,7 @@ import com.holeydigsite.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import com.holeydigsite.util.GraphicsConfig;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -58,7 +59,9 @@ public class LedgerScreen extends Screen {
     private static final int CLOSE_X = WIN_W - 10 - CLOSE_W;
     private static final int GUIDE_BTN_X = CLOSE_X - 2 - GUIDE_BTN_W;
     private static final int BAR_X = 145;
-    private static final int BAR_END = GUIDE_BTN_X - 4;
+    private static final int GFX_BTN_W = 80;
+    private static final int GFX_BTN_X = GUIDE_BTN_X - 2 - GFX_BTN_W;
+    private static final int BAR_END = GFX_BTN_X - 4;
     private static final int RECORDS_X = 244;
     private static final int RECORDS_X_NO_CRATES = 190;
     private static final int COMING_UP_X = 294;
@@ -82,6 +85,7 @@ public class LedgerScreen extends Screen {
     private Button tabComingUpBtn;
     private Button fieldGuideBtn;
     private Button claimAllBtn;
+    private Button graphicsBtn;
 
     public LedgerScreen() {
         super(Component.translatable("screen.holeydigsite.ledger.title"));
@@ -126,6 +130,14 @@ public class LedgerScreen extends Screen {
                 }
         ).bounds(leftPos + GUIDE_BTN_X, topPos + 6, GUIDE_BTN_W, HEADER_BTN_H).build());
 
+        this.graphicsBtn = this.addRenderableWidget(Button.builder(graphicsLabel(),
+                b -> {
+                    cycleGraphics();
+                    b.setMessage(graphicsLabel());
+                }
+        ).bounds(leftPos + GFX_BTN_X, topPos + 6, GFX_BTN_W, HEADER_BTN_H)
+                .tooltip(Tooltip.create(Component.translatable("screen.holeydigsite.ledger.graphics.tooltip"))).build());
+
         this.tabComingUpBtn = this.addRenderableWidget(Button.builder(
                 Component.translatable("screen.holeydigsite.ledger.tab.coming_up"),
                 b -> switchTab(5)
@@ -169,6 +181,17 @@ public class LedgerScreen extends Screen {
             }
         }
         updateButtons();
+    }
+
+    static Component graphicsLabel() {
+        return Component.translatable("screen.holeydigsite.ledger.graphics", Component.translatable(
+                "screen.holeydigsite.ledger.graphics." + GraphicsConfig.mode().name().toLowerCase(java.util.Locale.ROOT)));
+    }
+
+    /** Same steps as the config screen: save, then add or drop the texture packs. */
+    static void cycleGraphics() {
+        GraphicsConfig.setMode(GraphicsConfig.mode().next());
+        PotatoTextures.sync();
     }
 
     private void switchTab(int tab) {
@@ -276,6 +299,13 @@ public class LedgerScreen extends Screen {
                 ? Component.translatable("screen.holeydigsite.ledger.header_max", lvl, renown)
                 : Component.translatable("screen.holeydigsite.ledger.header_bar", lvl, renown, nextCum);
         g.drawCenteredString(this.font, barLabel, barX + barW / 2, barY + 2, 0xFFFFFFFF);
+
+        long rushMs = RushClient.remainingMillis();
+        if (rushMs > 0) {
+            long secs = (rushMs + 999) / 1000;
+            Component rush = Component.translatable("screen.holeydigsite.ledger.rush", String.format("%d:%02d", secs / 60, secs % 60));
+            g.drawCenteredString(this.font, rush, leftPos + WIN_W / 2, Math.max(2, topPos - 11), 0xFFFFD35B);
+        }
 
         // Main list area
         int listX = leftPos + 8;

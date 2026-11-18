@@ -265,6 +265,12 @@ public class MoldBlock extends BaseEntityBlock {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!com.holeydigsite.util.GraphicsConfig.particle(random)) {
+            return;
+        }
+        if (com.holeydigsite.util.GraphicsConfig.cinematic() && state.getValue(LEVEL) > 0 && !state.getValue(SOLID)) {
+            com.holeydigsite.util.MachineFx.molten(level, pos, 0.35, random);
+        }
         if (state.getValue(LEVEL) > 0 && !state.getValue(SOLID) && random.nextInt(2) == 0) {
             level.addParticle(ParticleTypes.SMOKE, pos.getX() + 0.3 + random.nextDouble() * 0.4, pos.getY() + 0.3,
                     pos.getZ() + 0.3 + random.nextDouble() * 0.4, 0, 0.02, 0);

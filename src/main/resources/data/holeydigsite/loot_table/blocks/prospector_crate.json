@@ -24,6 +24,21 @@
               "components": {
                 "holeydigsite:locked": true
               }
+            },
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "holeydigsite:found_in_rush": true
+              },
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "holeydigsite:prospector_crate",
+                  "properties": {
+                    "rush": "true"
+                  }
+                }
+              ]
             }
           ]
         },
@@ -38,6 +53,23 @@
                 "open": "false",
                 "locked": "false"
               }
+            }
+          ],
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "holeydigsite:found_in_rush": true
+              },
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "holeydigsite:prospector_crate",
+                  "properties": {
+                    "rush": "true"
+                  }
+                }
+              ]
             }
           ]
         }

@@ -23,8 +23,6 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHOTS = os.path.join(ROOT, "tools", "shots", "shots.json")
-DEVTESTS = os.path.join(ROOT, "devtests")
-DEVTEST_OUT = os.path.join(ROOT, "src", "main", "java", "com", "holeydigsite", "devtest")
 RUN_DIR = os.path.join(ROOT, "run-shots")
 SHADER_RUN_DIR = os.path.join(ROOT, "run-shots-shaders")
 TEST1 = "C:/Users/Dewey/curseforge/minecraft/Instances/Test1"
@@ -35,7 +33,6 @@ SHADER_FILES = [
 ]
 SHADER_PACK = "ComplementaryUnbound_r5.9.3.zip"
 RELEASE = r"E:\Minecraft Mods\Holey Digsite Release\screenshots"
-STUDIO_CLASSES = ["PhotoStudio.java"]
 
 OPTIONS = """version:3955
 fov:70.0
@@ -262,21 +259,8 @@ def main():
     with open(os.path.join(run_dir, "studio_run.json"), "w", encoding="utf-8") as f:
         json.dump(cfg, f)
 
-    copied = []
-    code = 1
-    try:
-        os.makedirs(DEVTEST_OUT, exist_ok=True)
-        for name in STUDIO_CLASSES:
-            dst = os.path.join(DEVTEST_OUT, name)
-            shutil.copyfile(os.path.join(DEVTESTS, name), dst)
-            copied.append(dst)
-        code = run_client(args.timeout, args.shaders)
-    finally:
-        for p in copied:
-            if os.path.isfile(p):
-                os.remove(p)
-        if os.path.isdir(DEVTEST_OUT) and not os.listdir(DEVTEST_OUT):
-            os.rmdir(DEVTEST_OUT)
+    # -PstudioShots loads devtests/ (PhotoStudio.java) alongside the mod, see build.gradle
+    code = run_client(args.timeout, args.shaders)
 
     failed = {}
     warnings = {}

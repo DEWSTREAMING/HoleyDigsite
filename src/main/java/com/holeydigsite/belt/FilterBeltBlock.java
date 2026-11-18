@@ -95,7 +95,11 @@ public class FilterBeltBlock extends ClumpBeltBlock {
         }
         Boolean edge = clickedEdge(state, pos, hit);
         if (edge != null) {
-            level.setBlock(pos, state.setValue(OUT_RIGHT, edge), Block.UPDATE_ALL);
+            BlockState next = state.setValue(OUT_RIGHT, edge);
+            level.setBlock(pos, next, Block.UPDATE_ALL);
+            if (ClumpBeltBlock.running(next) && next.getValue(MODE) == BeltMode.BLOCKED) {
+                level.scheduleTick(pos, this, 1);
+            }
             player.displayClientMessage(Component.translatable("message.holeydigsite.filter.side",
                     side(level.getBlockState(pos))).withStyle(ChatFormatting.GREEN), true);
             level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5F, 1.2F);

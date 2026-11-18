@@ -10,7 +10,8 @@ Nothing is sent unless --upload is given; without it the script shows what it wo
   python tools/curseforge_upload.py helper 1.1.2 [--changelog <file.md>] [--upload]
       Uploads ../Holey Digsite Pack/mods/holeydigsite_pack-1.1.2.jar (Skyblock Builder as a required dependency).
   python tools/curseforge_upload.py pack 1.0.1 --from <exported pack zip> --project <modpack project id>
-         [--mod-file <file id>] [--author <name>] [--put <path in zip>=<local file>] [--changelog <file.md>] [--upload]
+         [--mod-file <file id>] [--author <name>] [--put <path in zip>=<local file>] [--changelog <file.md>]
+         [--set-file <project>=<file>] [--add-file <project>=<file>] [--server-zip <server zip>] [--upload]
       Sets the pack version (and the Holey Digsite file id, if given) in the zip's manifest.json, saves the new zip
       next to the old one and uploads it.
 """
@@ -99,10 +100,11 @@ def send(project, path, metadata, upload):
     print(json.dumps(shown, indent=2))
     if not upload:
         print("Dry run: nothing sent. Add --upload to send it.")
-        return
+        return None
     body, ctype = multipart(metadata, os.path.basename(path), open(path, "rb").read())
     result = request(f"/projects/{project}/upload-file", body, ctype)
     print(f"Uploaded: file id {result.get('id')}")
+    return result.get("id")
 
 
 def cmd_check(_):
@@ -162,6 +164,12 @@ def cmd_pack(a):
             sys.exit(f"project {project} is not in the pack's manifest")
         for f in hits:
             f["fileID"] = int(file_id)
+    for pair in a.add_file or []:
+        project, _, file_id = pair.partition("=")
+        if any(f.get("projectID") == int(project) for f in manifest.get("files", [])):
+            sys.exit(f"project {project} is already in the pack's manifest, use --set-file")
+        manifest.setdefault("files", []).append({"projectID": int(project), "fileID": int(file_id), "required": True, "isLocked": False})
+        print(f"added project {project} file {file_id}")
     if a.author:
         manifest["author"] = a.author
     for put in a.put or []:
@@ -188,7 +196,14 @@ def cmd_pack(a):
         "gameVersions": [ids[mc]] if mc in ids else [ids["1.21.1"]],
         "releaseType": a.release_type,
     }
-    send(a.project, out, meta, a.upload)
+    parent = send(a.project, out, meta, a.upload)
+    if a.server_zip:
+        # the server pack goes up as an additional file on this release
+        child = {"changelog": meta["changelog"], "changelogType": "markdown",
+                 "displayName": f"{name} {a.version} Server Pack", "releaseType": a.release_type,
+                 "parentFileID": parent if parent else 0}
+        print("additional file:")
+        send(a.project, a.server_zip, child, a.upload and parent is not None)
 
 
 def main():
@@ -207,6 +222,8 @@ def main():
     p_pack.add_argument("--author")
     p_pack.add_argument("--put", action="append", help="replace a file in the zip: <path in zip>=<local file>")
     p_pack.add_argument("--set-file", action="append", help="<project id>=<file id>: another mod's file in the manifest")
+    p_pack.add_argument("--add-file", action="append", help="<project id>=<file id>: a mod that is not in the manifest yet")
+    p_pack.add_argument("--server-zip", help="server pack zip to add as an additional file on the release")
     for s in (m, h, p_pack):
         s.add_argument("--release-type", default="release", choices=["alpha", "beta", "release"])
         s.add_argument("--changelog")

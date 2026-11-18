@@ -155,7 +155,7 @@ public class Phase30Tests {
         check(h, p.name().equals("crate.holeydigsite.collection.prospector_crate") && p.look().equals("prospector"), "name and look");
         check(h, Math.abs(p.percent("common") - 80) < 1e-9 && Math.abs(p.percent("rare") - 16) < 1e-9
                 && Math.abs(p.percent("epic") - 3) < 1e-9 && Math.abs(p.percent("legendary") - 1) < 1e-9, "odds 80/16/3/1");
-        check(h, p.findOneIn("pan") == 2000 && p.findOneIn("sluice") == 1440 && p.findOneIn("drill") == 1440 && p.findOneIn("shovel") == 3000
+        check(h, p.findOneIn("pan") == 1333 && p.findOneIn("sluice") == 960 && p.findOneIn("drill") == 960 && p.findOneIn("shovel") == 2000
                 && p.site().isEmpty(), "finds");
         List<String> skins = new java.util.ArrayList<>();
         for (String r : CrateDefs.RARITIES) {
@@ -603,8 +603,8 @@ public class Phase30Tests {
         for (int i = 0; i < n; i++) {
             if (!CrateFinds.roll(h.getLevel(), at, "sluice", p).isEmpty()) hits++;
         }
-        double expected = n / 1440.0;
-        check(h, Math.abs(hits - expected) < expected * 0.2, "sluice finds 1 in 1440: " + hits + " vs " + expected);
+        double expected = n / 960.0;
+        check(h, Math.abs(hits - expected) < expected * 0.2, "sluice finds 1 in 960: " + hits + " vs " + expected);
         // a plot-specific crate only turns up on its site
         try {
             CrateDefs.setTierForTest(new CrateDefs.CrateTier("test_site", "x", "x", false, Map.of("common", 1.0, "rare", 0.0, "epic", 0.0, "legendary", 0.0),

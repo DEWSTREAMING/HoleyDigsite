@@ -1,0 +1,282 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "holeydigsite:block/rolling_mill_roller",
+    "roller": "holeydigsite:block/rolling_mill_roller"
+  },
+  "elements": [
+    {
+      "from": [
+        2.0,
+        14.8,
+        7.1
+      ],
+      "to": [
+        14.0,
+        19.2,
+        8.9
+      ],
+      "faces": {
+        "up": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        },
+        "north": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2.02,
+        16.1,
+        5.8
+      ],
+      "to": [
+        13.98,
+        17.9,
+        10.2
+      ],
+      "faces": {
+        "up": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        },
+        "north": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2.04,
+        15.4,
+        6.4
+      ],
+      "to": [
+        13.96,
+        18.6,
+        9.6
+      ],
+      "faces": {
+        "up": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        },
+        "north": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            0,
+            16,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            4,
+            4,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        16.3,
+        7.3
+      ],
+      "to": [
+        15,
+        17.7,
+        8.7
+      ],
+      "faces": {
+        "up": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            12,
+            14,
+            13
+          ]
+        },
+        "down": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            12,
+            14,
+            13
+          ]
+        },
+        "north": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            12,
+            14,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            12,
+            14,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            12,
+            1,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#roller",
+          "uv": [
+            0,
+            12,
+            1,
+            13
+          ]
+        }
+      }
+    }
+  ]
+}

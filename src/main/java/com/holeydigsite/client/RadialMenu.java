@@ -106,6 +106,29 @@ public class RadialMenu extends Screen {
     @Nullable
     private net.minecraft.core.BlockPos labelPos;
 
+    @Nullable
+    private Runnable castAction;
+    @Nullable
+    private Component castProblem;
+    private boolean cancelOutside;
+
+    /** Clears hover selection outside the inner ring (for single-ring wheels). */
+    public RadialMenu cancelOutside() {
+        this.cancelOutside = true;
+        return this;
+    }
+
+    /** Makes the centre circle a Cast button. {@code problem} is why it is greyed out, or null if it can be pressed. */
+    public RadialMenu withCast(@Nullable Component problem, Runnable action) {
+        this.castAction = action;
+        this.castProblem = problem;
+        return this;
+    }
+
+    private boolean overCast(double mx, double my) {
+        return castAction != null && Math.hypot(mx - this.width / 2.0, my - this.height / 2.0) < DEAD_RADIUS;
+    }
+
     /** Hides the floating label of this block while the wheel is open. */
     public RadialMenu hideLabelAt(net.minecraft.core.BlockPos pos) {
         this.labelPos = pos;
@@ -180,7 +203,7 @@ public class RadialMenu extends Screen {
         double dy = mouseY - cy;
         double dist = Math.hypot(dx, dy);
 
-        if (dist < DEAD_RADIUS) {
+        if (dist < DEAD_RADIUS || (cancelOutside && dist > INNER_MAX)) {
             activeCategory = -1;
             activeSlice = -1;
             return;
@@ -238,6 +261,11 @@ public class RadialMenu extends Screen {
         updateHover(mouseX, mouseY);
 
         if (openedWithHold && !isUseDown() && !finished) {
+            if (overCast(mouseX, mouseY)) {
+                finished = true;
+                this.onClose();
+                return;
+            }
             completeSelection();
             return;
         }
@@ -336,13 +364,31 @@ public class RadialMenu extends Screen {
             }
         }
 
-        // Centre label or category header
+        boolean hasCast = castAction != null;
+        if (hasCast) {
+            boolean ok = castProblem == null;
+            boolean hot = ok && overCast(mouseX, mouseY);
+            int fill = ok ? (hot ? COL_USABLE_HOVER : 0xC0206028) : 0xC0303038;
+            drawRingSector(graphics, cx, cy, 0, DEAD_RADIUS - 2, 0, Math.PI * 2.0, fill, 28);
+            drawRingSector(graphics, cx, cy, DEAD_RADIUS - 4, DEAD_RADIUS - 2, 0, Math.PI * 2.0,
+                    ok ? (hot ? COL_ACCENT_HOVER : 0xFF48C858) : 0xFF585864, 28);
+            graphics.flush();
+            graphics.drawCenteredString(this.font, Component.translatable("screen.holeydigsite.radial.cast"),
+                    cx, cy - 4, ok ? 0xFFFFFF : 0x888890);
+        }
+
+        // Text above the wheel, never below it (the hotbar is there)
+        int lineY = Math.max(16, cy - OUTER_MAX - 14);
+        if (hasCast && castProblem != null) {
+            graphics.drawCenteredString(this.font, castProblem.copy().withStyle(ChatFormatting.GRAY), cx, lineY, 0xAAAAAA);
+            lineY -= 11;
+        }
         if (activeCategory >= 0 && activeCategory < categories.size()) {
             Component catTitle = categories.get(activeCategory).title().copy().withStyle(ChatFormatting.YELLOW);
-            graphics.drawCenteredString(this.font, catTitle, cx, cy - 4, 0xFFFFFF);
+            graphics.drawCenteredString(this.font, catTitle, cx, lineY, 0xFFFFFF);
         } else {
             Component cancelHint = Component.translatable("screen.holeydigsite.radial.cancel").withStyle(ChatFormatting.GRAY);
-            graphics.drawCenteredString(this.font, cancelHint, cx, cy + OUTER_MAX + 8, 0xAAAAAA);
+            graphics.drawCenteredString(this.font, cancelHint, cx, lineY, 0xAAAAAA);
         }
 
         // Highlighted slice detail panel
@@ -472,7 +518,23 @@ public class RadialMenu extends Screen {
     }
 
     @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && overCast(mouseX, mouseY)) {
+            if (castProblem == null && !finished) {
+                finished = true;
+                this.onClose();
+                castAction.run();
+            }
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (overCast(mouseX, mouseY)) {
+            return true;   // the button works on a click, a release over it never picks a recipe
+        }
         if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT || button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             updateHover(mouseX, mouseY);
             completeSelection();

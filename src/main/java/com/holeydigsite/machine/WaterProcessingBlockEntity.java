@@ -32,12 +32,15 @@ public abstract class WaterProcessingBlockEntity extends BlockEntity {
     public static final int MAX_BUFFER_ITEMS = 8;
     public static final int MAX_INPUT_ITEMS = 8;
     public static final int FEED_INTERVAL_TICKS = 8;
+    /** Set recipes hold this many full sets of each ingredient. */
+    public static final int SET_STOCK_SETS = 2;
 
     private boolean waterPowered = false;
     private final NonNullList<ItemStack> inputBuffer = NonNullList.create();
     private final NonNullList<ItemStack> outputBuffer = NonNullList.create();
 
     private ItemStack processingInput = ItemStack.EMPTY;
+    private final NonNullList<ItemStack> processingExtra = NonNullList.create();
     private ItemStack plannedResult = ItemStack.EMPTY;
     private int progressTicks = 0;
     private int totalTicks = 0;
@@ -100,14 +103,38 @@ public abstract class WaterProcessingBlockEntity extends BlockEntity {
         return Math.max(0, MAX_INPUT_ITEMS - totalInputItems());
     }
 
+    /** How many of this item the machine would take right now, ignoring water and the output buffer. */
+    public int inputRoom(ItemStack stack) {
+        Optional<MachineRecipe> set = MachineRecipeManager.findSet(machineId(), mode());
+        if (set.isEmpty()) return availableInputSpace();
+        for (MachineRecipe.IngredientEntry ing : set.get().ingredients()) {
+            if (ing.matches(stack)) {
+                return Math.max(0, ing.count() * SET_STOCK_SETS - stockOf(ing));
+            }
+        }
+        return 0;
+    }
+
+    private int stockOf(MachineRecipe.IngredientEntry ing) {
+        int n = 0;
+        for (ItemStack s : inputBuffer) {
+            if (ing.matches(s)) n += s.getCount();
+        }
+        return n;
+    }
+
     public boolean canAcceptInput(ItemStack stack) {
-        if (stack == null || stack.isEmpty() || !waterPowered || isInputFull() || isBufferFull()) return false;
+        if (stack == null || stack.isEmpty() || !waterPowered || isBufferFull()) return false;
+        if (MachineRecipeManager.findSet(machineId(), mode()).isPresent()) {
+            return inputRoom(stack) > 0;
+        }
+        if (isInputFull()) return false;
         return MachineRecipeManager.find(machineId(), mode(), stack).isPresent();
     }
 
     public void acceptInput(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return;
-        int space = availableInputSpace();
+        int space = inputRoom(stack);
         if (space <= 0) return;
 
         ItemStack toInsert = stack.split(Math.min(stack.getCount(), space));
@@ -134,7 +161,11 @@ public abstract class WaterProcessingBlockEntity extends BlockEntity {
         if (level == null || level.isClientSide || !waterPowered || isBufferFull() || !processingInput.isEmpty()) {
             return;
         }
-        for (int i = 0; i < inputBuffer.size(); i++) {
+        Optional<MachineRecipe> set = MachineRecipeManager.findSet(machineId(), mode());
+        if (set.isPresent() && startSet(set.get())) {
+            return;
+        }
+        for (int i = 0; set.isEmpty() && i < inputBuffer.size(); i++) {
             ItemStack in = inputBuffer.get(i);
             Optional<MachineRecipe> opt = MachineRecipeManager.find(machineId(), mode(), in);
             if (opt.isPresent()) {
@@ -162,6 +193,36 @@ public abstract class WaterProcessingBlockEntity extends BlockEntity {
         }
         Direction facing = getBlockState().getValue(WaterProcessingBlock.FACING);
         updateWorkingStatus(worldPosition.relative(facing), facing);
+    }
+
+    private boolean startSet(MachineRecipe r) {
+        for (MachineRecipe.IngredientEntry ing : r.ingredients()) {
+            if (stockOf(ing) < ing.count()) return false;
+        }
+        for (MachineRecipe.IngredientEntry ing : r.ingredients()) {
+            int left = ing.count();
+            for (int i = 0; i < inputBuffer.size() && left > 0; i++) {
+                ItemStack in = inputBuffer.get(i);
+                if (!ing.matches(in)) continue;
+                ItemStack part = in.split(Math.min(left, in.getCount()));
+                left -= part.getCount();
+                if (processingInput.isEmpty()) {
+                    processingInput = part;
+                } else {
+                    processingExtra.add(part);
+                }
+                if (in.isEmpty()) {
+                    inputBuffer.remove(i);
+                    i--;
+                }
+            }
+        }
+        plannedResult = r.result();
+        progressTicks = 0;
+        totalTicks = r.ticks();
+        setChanged();
+        ensureWorkingState(true);
+        return true;
     }
 
     public void notifyBufferChanged() {
@@ -266,6 +327,7 @@ public abstract class WaterProcessingBlockEntity extends BlockEntity {
                 if (progressTicks >= totalTicks) {
                     ItemStack out = plannedResult.copy();
                     processingInput = ItemStack.EMPTY;
+                    processingExtra.clear();
                     plannedResult = ItemStack.EMPTY;
                     progressTicks = 0;
 
@@ -317,6 +379,10 @@ public abstract class WaterProcessingBlockEntity extends BlockEntity {
             Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), processingInput);
             processingInput = ItemStack.EMPTY;
         }
+        for (ItemStack s : processingExtra) {
+            if (!s.isEmpty()) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), s);
+        }
+        processingExtra.clear();
         for (ItemStack s : outputBuffer) {
             if (!s.isEmpty()) Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), s);
         }
@@ -340,6 +406,11 @@ public abstract class WaterProcessingBlockEntity extends BlockEntity {
         if (!processingInput.isEmpty()) {
             tag.put("ProcessingInput", processingInput.saveOptional(registries));
         }
+        ListTag extraList = new ListTag();
+        for (ItemStack s : processingExtra) {
+            extraList.add(s.saveOptional(registries));
+        }
+        tag.put("ProcessingExtra", extraList);
         if (!plannedResult.isEmpty()) {
             tag.put("PlannedResult", plannedResult.saveOptional(registries));
         }
@@ -372,6 +443,11 @@ public abstract class WaterProcessingBlockEntity extends BlockEntity {
             processingInput = ItemStack.parse(registries, tag.getCompound("ProcessingInput")).orElse(ItemStack.EMPTY);
         } else {
             processingInput = ItemStack.EMPTY;
+        }
+        processingExtra.clear();
+        ListTag extraList = tag.getList("ProcessingExtra", Tag.TAG_COMPOUND);
+        for (int i = 0; i < extraList.size(); i++) {
+            ItemStack.parse(registries, extraList.getCompound(i)).ifPresent(processingExtra::add);
         }
         if (tag.contains("PlannedResult")) {
             plannedResult = ItemStack.parse(registries, tag.getCompound("PlannedResult")).orElse(ItemStack.EMPTY);

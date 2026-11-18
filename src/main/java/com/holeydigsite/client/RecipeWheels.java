@@ -9,6 +9,9 @@ import com.holeydigsite.forge.ForgeRecipe;
 import com.holeydigsite.forge.ForgeRecipes;
 import com.holeydigsite.forge.Metals;
 import com.holeydigsite.forge.RecipeWheelNetwork;
+import com.holeydigsite.machine.AssemblerBlockEntity;
+import com.holeydigsite.machine.PressBlockEntity;
+import com.holeydigsite.machine.SawmillBlockEntity;
 import com.holeydigsite.registry.ModItems;
 import com.holeydigsite.smith.AnvilRecipe;
 import com.holeydigsite.smith.AnvilRecipes;
@@ -103,7 +106,7 @@ public final class RecipeWheels {
                 Component.translatable("block.holeydigsite.crafting_forge"),
                 categories,
                 recipeId -> RecipeWheelNetwork.sendToServer(pos, recipeId)
-        ).hideLabelAt(pos);
+        ).withCast(RecipeWheelNetwork.castProblem(forge), () -> RecipeWheelNetwork.sendCastToServer(pos)).hideLabelAt(pos);
     }
 
     /** Builds the two-level recipe radial menu for a {@link SmithingAnvilBlockEntity}. */
@@ -250,6 +253,73 @@ public final class RecipeWheels {
         ).hideLabelAt(pos);
     }
 
+    private record ModeOption(String id, net.minecraft.world.item.Item output, String hintKey) {}
+
+    /** Builds the single-ring mode radial menu for a {@link SawmillBlockEntity}. */
+    public static RadialMenu createSawmillMenu(SawmillBlockEntity sawmill) {
+        return createMachineMenu(
+                Component.translatable("block.holeydigsite.sawmill"),
+                sawmill.getBlockPos(),
+                sawmill.mode(),
+                List.of(
+                        new ModeOption("beam", ModItems.BEAM.get(), "screen.holeydigsite.radial.mode.sawmill.beam"),
+                        new ModeOption("pit_prop", ModItems.PIT_PROP.get(), "screen.holeydigsite.radial.mode.sawmill.pit_prop")
+                )
+        );
+    }
+
+    /** Builds the single-ring mode radial menu for a {@link PressBlockEntity}. */
+    public static RadialMenu createPressMenu(PressBlockEntity press) {
+        return createMachineMenu(
+                Component.translatable("block.holeydigsite.press"),
+                press.getBlockPos(),
+                press.mode(),
+                List.of(
+                        new ModeOption("nails", ModItems.FOLKIRON_NAIL.get(), "screen.holeydigsite.radial.mode.press.nails"),
+                        new ModeOption("bolts", ModItems.FOLKIRON_BOLT.get(), "screen.holeydigsite.radial.mode.press.bolts")
+                )
+        );
+    }
+
+    /** Builds the single-ring mode radial menu for an {@link AssemblerBlockEntity}. */
+    public static RadialMenu createAssemblerMenu(AssemblerBlockEntity assembler) {
+        return createMachineMenu(
+                Component.translatable("block.holeydigsite.assembler"),
+                assembler.getBlockPos(),
+                assembler.mode(),
+                List.of(
+                        new ModeOption("riveted_plate", ModItems.RIVETED_PLATE.get(), "screen.holeydigsite.radial.mode.assembler.riveted_plate"),
+                        new ModeOption("riveted_plate_slab", ModItems.RIVETED_PLATE_SLAB.get(), "screen.holeydigsite.radial.mode.assembler.riveted_plate_slab"),
+                        new ModeOption("bolted_beam", ModItems.BOLTED_BEAM.get(), "screen.holeydigsite.radial.mode.assembler.bolted_beam"),
+                        new ModeOption("studded_crate", ModItems.STUDDED_CRATE.get(), "screen.holeydigsite.radial.mode.assembler.studded_crate")
+                )
+        );
+    }
+
+    private static RadialMenu createMachineMenu(Component title, BlockPos pos, String currentMode, List<ModeOption> options) {
+        List<RadialMenu.Category> categories = new ArrayList<>(options.size());
+        for (ModeOption opt : options) {
+            ItemStack icon = new ItemStack(opt.output());
+            Component name = icon.getHoverName();
+            boolean isCurrent = opt.id().equals(currentMode);
+            RadialMenu.Slice slice = new RadialMenu.Slice(
+                    HoleyDigsite.id(opt.id()),
+                    icon,
+                    name,
+                    null,
+                    List.of(Component.translatable(opt.hintKey()).withStyle(ChatFormatting.GRAY)),
+                    true,
+                    isCurrent
+            );
+            categories.add(new RadialMenu.Category(opt.id(), name, icon, List.of(slice)));
+        }
+        return new RadialMenu(
+                title,
+                categories,
+                modeId -> RecipeWheelNetwork.sendToServer(pos, modeId)
+        ).cancelOutside().hideLabelAt(pos);
+    }
+
     /**
      * Checks whether a right-click interaction on {@code hit} is eligible for hold-to-open-wheel.
      */
@@ -282,6 +352,9 @@ public final class RecipeWheels {
         }
         if (be instanceof SkinBenchBlockEntity bench) {
             return bench.hasItem();
+        }
+        if (be instanceof SawmillBlockEntity || be instanceof PressBlockEntity || be instanceof AssemblerBlockEntity) {
+            return held.isEmpty() && !player.isShiftKeyDown();
         }
         return false;
     }
@@ -367,6 +440,12 @@ public final class RecipeWheels {
                 mc.setScreen(createAnvilMenu(anvil, mc.level.registryAccess()));
             } else if (be instanceof SkinBenchBlockEntity bench) {
                 mc.setScreen(createSkinBenchMenu(bench, mc.player));
+            } else if (be instanceof SawmillBlockEntity sawmill) {
+                mc.setScreen(createSawmillMenu(sawmill));
+            } else if (be instanceof PressBlockEntity press) {
+                mc.setScreen(createPressMenu(press));
+            } else if (be instanceof AssemblerBlockEntity assembler) {
+                mc.setScreen(createAssemblerMenu(assembler));
             }
         }
     }

@@ -164,6 +164,21 @@ public final class ModBlockEntities {
                     .of(com.holeydigsite.machine.SawmillBlockEntity::new, ModBlocks.SAWMILL.get())
                     .build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.holeydigsite.machine.RollingMillBlockEntity>> ROLLING_MILL =
+            BLOCK_ENTITIES.register("rolling_mill", () -> BlockEntityType.Builder
+                    .of(com.holeydigsite.machine.RollingMillBlockEntity::new, ModBlocks.ROLLING_MILL.get())
+                    .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.holeydigsite.machine.PressBlockEntity>> PRESS =
+            BLOCK_ENTITIES.register("press", () -> BlockEntityType.Builder
+                    .of(com.holeydigsite.machine.PressBlockEntity::new, ModBlocks.PRESS.get())
+                    .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.holeydigsite.machine.AssemblerBlockEntity>> ASSEMBLER =
+            BLOCK_ENTITIES.register("assembler", () -> BlockEntityType.Builder
+                    .of(com.holeydigsite.machine.AssemblerBlockEntity::new, ModBlocks.ASSEMBLER.get())
+                    .build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.holeydigsite.site.SiteMarkerBlockEntity>> SITE_MARKER =
             BLOCK_ENTITIES.register("site_marker", () -> BlockEntityType.Builder
                     .of(com.holeydigsite.site.SiteMarkerBlockEntity::new, ModBlocks.SITE_MARKER.get())

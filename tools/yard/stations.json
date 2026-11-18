@@ -429,7 +429,7 @@
       "title": "Selling and Flawless gems",
       "post_sign": [
         "Station 10",
-        "Selling & Ledger"
+        "Selling, Ledger"
       ],
       "sign_lines": [
         "Sell Pad button",
@@ -484,7 +484,7 @@
       "title": "Prospector's Ledger and Decor",
       "post_sign": [
         "Station 11",
-        "Prospector Ledger"
+        "Prospector Book"
       ],
       "sign_lines": [
         "Open Ledger",
@@ -639,6 +639,252 @@
         2,
         0,
         -2
+      ]
+    },
+    {
+      "number": 14,
+      "id": "belt_traffic",
+      "title": "Belt traffic and graphics",
+      "post_sign": [
+        "Station 14",
+        "Belt traffic"
+      ],
+      "sign_lines": [
+        "Lever off: jam",
+        "Lever on: flows",
+        "Mods > Config",
+        "Potato / Cinematic"
+      ],
+      "checks": [
+        "Lever stops a belt, loop backs up",
+        "Lever back: whole loop moves in 1s",
+        "Potato: far belt items hidden",
+        "Cinematic: items far out, smooth"
+      ],
+      "chest_items": [
+        {
+          "item": "holeydigsite:dirt_clump",
+          "count": 64
+        },
+        {
+          "item": "holeydigsite:folkiron_chunk_large",
+          "count": 16
+        },
+        {
+          "item": "holeydigsite:clump_belt",
+          "count": 16
+        }
+      ],
+      "builder_key": "belt_traffic",
+      "main_block": "holeydigsite:clump_belt",
+      "main_block_offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "number": 15,
+      "id": "cinematic",
+      "title": "Cinematic",
+      "post_sign": [
+        "Station 15",
+        "Cinematic"
+      ],
+      "sign_lines": [
+        "Mods > Holey Digsite",
+        "Config > Graphics",
+        "Set it to Cinematic",
+        "Look at each machine"
+      ],
+      "checks": [
+        "Drill: dust and crumbs while working",
+        "Sluice: spray, mist, drips off the outlet",
+        "Belt: crumbs, splash in the water pan",
+        "Forge: sparks and embers, crucible embers",
+        "Tip crucible: glowing pour, embers",
+        "New ingot glows, cools in 5s",
+        "Labels fade in and show from 12 blocks",
+        "Pads and tray: gold and gems glint now and then",
+        "Items on belts have a soft shadow",
+        "Chest: open the crate, epic gets light rays"
+      ],
+      "chest_items": [
+        {
+          "item": "holeydigsite:goldfields_crate",
+          "count": 4
+        },
+        {
+          "item": "holeydigsite:bolt_cutters",
+          "count": 4
+        }
+      ],
+      "builder_key": "cinematic",
+      "main_block": "holeydigsite:mining_drill",
+      "main_block_offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "number": 16,
+      "id": "gold_rush",
+      "title": "Gold Rush",
+      "post_sign": [
+        "Station 16",
+        "Gold Rush"
+      ],
+      "sign_lines": [
+        "/holeydigsite rush",
+        "start 10 / stop",
+        "status",
+        "Pan on the dirt"
+      ],
+      "checks": [
+        "rush start 10: message, countdown",
+        "Found crates say Gold Rush",
+        "rush status and stop work",
+        "Cutters open a rush crate"
+      ],
+      "chest_items": [
+        {
+          "item": "holeydigsite:bolt_cutters",
+          "count": 4
+        },
+        {
+          "item": "holeydigsite:pan",
+          "count": 1
+        }
+      ],
+      "builder_key": "gold_rush",
+      "main_block": "holeydigsite:dirtrock",
+      "main_block_offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "number": 17,
+      "id": "workshop",
+      "title": "Workshop machines",
+      "post_sign": [
+        "Station 17",
+        "Workshop"
+      ],
+      "sign_lines": [
+        "Mill makes plates",
+        "Press makes nails",
+        "Hold to pick mode",
+        "Ingots in chest"
+      ],
+      "checks": [
+        "Mill rolls ingots to plates",
+        "Press stamps nails or bolts",
+        "Hold or sneak empty hand: mode",
+        "Ingots in chest, hand feed too"
+      ],
+      "chest_items": [
+        {
+          "item": "holeydigsite:folkiron_ingot",
+          "count": 8
+        },
+        {
+          "item": "holeydigsite:goldchro_ingot",
+          "count": 4
+        },
+        {
+          "item": "holeydigsite:silvane_ingot",
+          "count": 4
+        },
+        {
+          "item": "holeydigsite:orchremia_ingot",
+          "count": 4
+        }
+      ],
+      "builder_key": "workshop",
+      "main_block": "holeydigsite:rolling_mill",
+      "main_block_offset": [
+        -1,
+        0,
+        -1
+      ]
+    },
+    {
+      "number": 18,
+      "id": "polish",
+      "title": "Polish",
+      "post_sign": [
+        "Station 18",
+        "Polish"
+      ],
+      "sign_lines": [
+        "Assembler: decor",
+        "Gfx button in Ledger",
+        "Rush start 10",
+        "Hold to pick"
+      ],
+      "checks": [
+        "Ledger Gfx button cycles modes",
+        "Assembler builds decor from parts",
+        "Hold or sneak empty hand: next block",
+        "Beam turns like a log",
+        "Rush start: chat line on a server"
+      ],
+      "chest_items": [
+        {
+          "item": "holeydigsite:folkiron_plate",
+          "count": 16
+        },
+        {
+          "item": "holeydigsite:folkiron_nail",
+          "count": 16
+        },
+        {
+          "item": "holeydigsite:folkiron_bolt",
+          "count": 16
+        },
+        {
+          "item": "minecraft:oak_planks",
+          "count": 16
+        }
+      ],
+      "builder_key": "polish",
+      "main_block": "holeydigsite:riveted_plate",
+      "main_block_offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "number": 19,
+      "id": "chute_cast",
+      "title": "Chute and Cast",
+      "post_sign": [
+        "Station 19",
+        "Chute and Cast"
+      ],
+      "sign_lines": [
+        "Chute onto belt",
+        "Cast button in wheel",
+        "Hold use on forge"
+      ],
+      "checks": [
+        "Chute drops clumps on the belt",
+        "Hold use on the forge: wheel has Cast",
+        "Click Cast: it casts",
+        "Pick a recipe: no cast",
+        "Chute is in the Belts tab"
+      ],
+      "chest_items": [],
+      "builder_key": "chute_cast",
+      "main_block": "holeydigsite:drop_chute",
+      "main_block_offset": [
+        0,
+        1,
+        0
       ]
     }
   ]

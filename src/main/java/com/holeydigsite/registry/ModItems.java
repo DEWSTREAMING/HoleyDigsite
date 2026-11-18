@@ -222,6 +222,23 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> THRESHING_DRUM = ITEMS.registerSimpleBlockItem(ModBlocks.THRESHING_DRUM);
     public static final DeferredItem<BlockItem> ROPE_MACHINE = ITEMS.registerSimpleBlockItem(ModBlocks.ROPE_MACHINE);
     public static final DeferredItem<BlockItem> SAWMILL = ITEMS.registerSimpleBlockItem(ModBlocks.SAWMILL);
+    public static final DeferredItem<Item> FOLKIRON_PLATE = ITEMS.register("folkiron_plate", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> GOLDCHRO_PLATE = ITEMS.register("goldchro_plate", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> SILVANE_PLATE = ITEMS.register("silvane_plate", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> ORCHREMIA_PLATE = ITEMS.register("orchremia_plate", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> FOLKIRON_NAIL = ITEMS.register("folkiron_nail", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> FOLKIRON_BOLT = ITEMS.register("folkiron_bolt", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<BlockItem> RIVETED_PLATE = ITEMS.registerSimpleBlockItem(ModBlocks.RIVETED_PLATE);
+
+    public static final DeferredItem<BlockItem> RIVETED_PLATE_SLAB = ITEMS.registerSimpleBlockItem(ModBlocks.RIVETED_PLATE_SLAB);
+
+    public static final DeferredItem<BlockItem> BOLTED_BEAM = ITEMS.registerSimpleBlockItem(ModBlocks.BOLTED_BEAM);
+
+    public static final DeferredItem<BlockItem> STUDDED_CRATE = ITEMS.registerSimpleBlockItem(ModBlocks.STUDDED_CRATE);
+
+    public static final DeferredItem<BlockItem> ROLLING_MILL = ITEMS.registerSimpleBlockItem(ModBlocks.ROLLING_MILL);
+    public static final DeferredItem<BlockItem> PRESS = ITEMS.registerSimpleBlockItem(ModBlocks.PRESS);
+    public static final DeferredItem<BlockItem> ASSEMBLER = ITEMS.registerSimpleBlockItem(ModBlocks.ASSEMBLER);
     public static final DeferredItem<BlockItem> MINERS_LANTERN = ITEMS.registerSimpleBlockItem(ModBlocks.MINERS_LANTERN);
     public static final DeferredItem<BlockItem> RIVER_STONE_LAMP = ITEMS.registerSimpleBlockItem(ModBlocks.RIVER_STONE_LAMP);
     public static final DeferredItem<BlockItem> SANDSTONE_LAMP = ITEMS.registerSimpleBlockItem(ModBlocks.SANDSTONE_LAMP);

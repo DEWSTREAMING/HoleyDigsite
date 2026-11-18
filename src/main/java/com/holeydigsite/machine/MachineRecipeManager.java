@@ -61,6 +61,17 @@ public final class MachineRecipeManager {
         return Optional.empty();
     }
 
+    /** The set recipe (every input needed) of this machine in this mode, if it has one. */
+    public static Optional<MachineRecipe> findSet(ResourceLocation machineId, String mode) {
+        if (RECIPES.isEmpty()) loadBuiltin();
+        for (MachineRecipe r : RECIPES) {
+            if (r.isSet() && r.machine().equals(machineId) && r.mode().equalsIgnoreCase(mode)) {
+                return Optional.of(r);
+            }
+        }
+        return Optional.empty();
+    }
+
     public static boolean isIngredient(ResourceLocation machineId, ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
         if (RECIPES.isEmpty()) loadBuiltin();
@@ -98,7 +109,17 @@ public final class MachineRecipeManager {
                 "hemp_to_fibre.json",
                 "fibre_to_rope.json",
                 "log_to_beam.json",
-                "log_to_pit_prop.json"
+                "log_to_pit_prop.json",
+                "folkiron_plate.json",
+                "goldchro_plate.json",
+                "silvane_plate.json",
+                "orchremia_plate.json",
+                "folkiron_nails.json",
+                "folkiron_bolts.json",
+                "assembler_riveted_plate.json",
+                "assembler_riveted_plate_slab.json",
+                "assembler_bolted_beam.json",
+                "assembler_studded_crate.json"
         };
         for (String file : builtins) {
             String path = "/data/holeydigsite/machine_recipes/" + file;

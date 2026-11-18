@@ -1,0 +1,23 @@
+{
+  "machine": "holeydigsite:assembler",
+  "mode": "studded_crate",
+  "inputs": [
+    {
+      "tag": "minecraft:planks",
+      "count": 4
+    },
+    {
+      "item": "holeydigsite:folkiron_nail",
+      "count": 4
+    },
+    {
+      "item": "holeydigsite:folkiron_plate",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "holeydigsite:studded_crate",
+    "count": 1
+  },
+  "ticks": 80
+}

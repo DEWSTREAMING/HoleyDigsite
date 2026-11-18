@@ -9,7 +9,7 @@ import os
 
 from PIL import Image
 
-from make_phase9_assets import METALS
+from metal_colors import METALS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, 'src/main/resources/assets/holeydigsite')

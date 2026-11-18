@@ -449,6 +449,9 @@ public class MiningDrillBlock extends BaseEntityBlock implements WaterNetworkBlo
      */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!com.holeydigsite.util.GraphicsConfig.particle(random)) {
+            return;
+        }
         if (state.getValue(STATUS) != DrillStatus.WORKING || !isLower(state)) {
             return;
         }
@@ -463,6 +466,9 @@ public class MiningDrillBlock extends BaseEntityBlock implements WaterNetworkBlo
                     y + random.nextDouble() * 0.3,
                     z + (random.nextDouble() - 0.5) * (facing.getAxis() == Direction.Axis.Z ? 0.1 : 0.6),
                     facing.getStepX() * 0.05, 0.05, facing.getStepZ() * 0.05);
+        }
+        if (com.holeydigsite.util.GraphicsConfig.cinematic()) {
+            com.holeydigsite.util.MachineFx.drill(level, pos, facing, random);
         }
         level.playLocalSound(pos, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS,
                 0.12F, 0.5F + random.nextFloat() * 0.15F, false);

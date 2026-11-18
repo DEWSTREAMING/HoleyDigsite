@@ -131,6 +131,14 @@ public class HoleyJadePlugin implements IWailaPlugin {
                     String key = mode == com.holeydigsite.machine.SawmillBlock.Mode.BEAM ? "message.holeydigsite.sawmill.mode_beam" : "message.holeydigsite.sawmill.mode_pit_prop";
                     tooltip.add(Component.translatable(key).withStyle(ChatFormatting.GOLD));
                 }
+                if (accessor.getBlock() instanceof com.holeydigsite.machine.AssemblerBlock) {
+                    tooltip.add(Component.translatable(accessor.getBlockState().getValue(com.holeydigsite.machine.AssemblerBlock.MODE).messageKey()).withStyle(ChatFormatting.GOLD));
+                }
+                if (accessor.getBlock() instanceof com.holeydigsite.machine.PressBlock) {
+                    boolean nails = accessor.getBlockState().getValue(com.holeydigsite.machine.PressBlock.MODE) == com.holeydigsite.machine.PressBlock.Mode.NAILS;
+                    String key = nails ? "message.holeydigsite.press.mode_nails" : "message.holeydigsite.press.mode_bolts";
+                    tooltip.add(Component.translatable(key).withStyle(ChatFormatting.GOLD));
+                }
             }
         }
 

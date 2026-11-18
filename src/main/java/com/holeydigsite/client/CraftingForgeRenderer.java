@@ -54,7 +54,7 @@ public class CraftingForgeRenderer implements BlockEntityRenderer<CraftingForgeB
 
     @Override
     public void render(CraftingForgeBlockEntity f, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (f.getLevel() == null || !FloatingText.near(f.getBlockPos(), FloatingText.ITEM_RANGE)) {
+        if (f.getLevel() == null || !FloatingText.near(f.getBlockPos(), FloatingText.itemRange())) {
             return;
         }
         Cached c = cache.get(f);

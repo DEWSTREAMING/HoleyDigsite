@@ -41,6 +41,11 @@ public class SluiceBoxRenderer implements BlockEntityRenderer<SluiceBoxBlockEnti
     }
 
     @Override
+    public int getViewDistance() {
+        return (int) FloatingText.itemRange();
+    }
+
+    @Override
     public net.minecraft.world.phys.AABB getRenderBoundingBox(SluiceBoxBlockEntity sluice) {
         net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(sluice.getBlockPos());
         return sluice.getBlockState().getBlock() instanceof LongSluiceBlock ? box.inflate(1.5) : box;
@@ -67,6 +72,9 @@ public class SluiceBoxRenderer implements BlockEntityRenderer<SluiceBoxBlockEnti
     @Override
     public void render(SluiceBoxBlockEntity sluice, float partialTick, PoseStack pose, MultiBufferSource buffers,
                        int light, int overlay) {
+        if (sluice.getLevel() == null || !FloatingText.near(sluice.getBlockPos(), FloatingText.itemRange())) {
+            return;
+        }
         BlockState state = sluice.getBlockState();
         boolean isLong = state.getBlock() instanceof LongSluiceBlock;
         if (isLong) {
@@ -86,7 +94,16 @@ public class SluiceBoxRenderer implements BlockEntityRenderer<SluiceBoxBlockEnti
             pose.translate(0, 0, -1); // the tray is on the front part, one block towards the player
         }
         int n = Math.min(tray.size(), SPOTS.length);
+        boolean cin = com.holeydigsite.util.GraphicsConfig.cinematic();
         for (int i = 0; i < n; i++) {
+            if (cin) {
+                BlockPos bp = sluice.getBlockPos();
+                double reach = isLong ? 1.0 : 0.2;
+                CinematicFx.glint(sluice.getLevel(), bp, i, tray.get(i),
+                        bp.getX() + 0.5 + facing.getStepX() * reach + (SPOTS[i][0] - 8.0F) / 40.0,
+                        bp.getY() + ((isLong ? LONG_TRAY_TOP : TRAY_TOP) + 1.0F) / 16.0,
+                        bp.getZ() + 0.5 + facing.getStepZ() * reach + (SPOTS[i][1] - 3.0F) / 40.0);
+            }
             pose.pushPose();
             pose.translate(SPOTS[i][0] / 16.0, ((isLong ? LONG_TRAY_TOP : TRAY_TOP) + 0.3F + i * 0.05F) / 16.0, SPOTS[i][1] / 16.0);
             if (FlatItems.isLump(tray.get(i))) {

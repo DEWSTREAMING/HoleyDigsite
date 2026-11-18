@@ -224,8 +224,11 @@ public class EconomySim {
         ok &= phase31(res);
         ok &= phase35(res, ev[1]);
         ok &= phase36(res, ev[1]);
+        ok &= phase37(res);
+        ok &= phaseAssembler(res);
         ok &= phaseQuick1(res);
         ok &= phaseGoldfields(res);
+        ok &= phaseGoldRush(res, ev[1]);
         System.out.println();
         System.out.println(ok ? "RESULT: all targets met" : "RESULT: targets NOT met - adjust weights");
         System.exit(ok ? 0 : 1);
@@ -2318,6 +2321,112 @@ public class EconomySim {
     }
 
     // ------------------------------------------------------------------------------------------------
+    // Workshop machines (Rolling Mill, Press: plates, nails, bolts)
+    // ------------------------------------------------------------------------------------------------
+    /** Parts sell for 5-20% more than the metal in them: enough to pay the machine time, never a shortcut past selling ingots. */
+    static final double PART_UPLIFT_MIN = 1.05, PART_UPLIFT_MAX = 1.20;
+    static final double WORKSHOP_PAYBACK_MIN = 20, WORKSHOP_PAYBACK_MAX = 40;
+
+    @SuppressWarnings("unchecked")
+    static boolean phase37(Path res) throws Exception {
+        System.out.println();
+        System.out.println("=== PHASE 37: WORKSHOP MACHINES (Rolling Mill, Press) ===");
+        boolean ok = true;
+        // item, machine, mode, metal, parts per ingot, ticks per ingot, grams per part
+        Object[][] rows = {
+                {"folkiron_plate", "rolling_mill", "", "folkiron", 1, 60, 10},
+                {"goldchro_plate", "rolling_mill", "", "goldchro", 1, 60, 10},
+                {"silvane_plate", "rolling_mill", "", "silvane", 1, 60, 10},
+                {"orchremia_plate", "rolling_mill", "", "orchremia", 1, 60, 10},
+                {"folkiron_nail", "press", "nails", "folkiron", 8, 100, 1},
+                {"folkiron_bolt", "press", "bolts", "folkiron", 4, 100, 2}};
+        Map<String, Double> gainPerMin = new LinkedHashMap<>();
+        Map<String, Double> uplift = new LinkedHashMap<>();
+        for (Object[] r : rows) {
+            String item = (String) r[0], metal = (String) r[3];
+            int per = (Integer) r[4], ticks = (Integer) r[5], grams = (Integer) r[6];
+            Map<String, Object> recipe = readJson(res.resolve("data/holeydigsite/machine_recipes/" + (item.endsWith("_plate") ? item : metal + "_" + item.substring(item.lastIndexOf('_') + 1) + "s") + ".json"));
+            Map<String, Object> out = (Map<String, Object>) recipe.get("result");
+            boolean recipeOk = ((Number) out.get("count")).intValue() == per && ((Number) recipe.get("ticks")).intValue() == ticks
+                    && ((String) out.get("item")).equals("holeydigsite:" + item) && ((String) recipe.get("machine")).equals("holeydigsite:" + r[1]);
+            double partValue = Math.floor(grams * sellValue(res, item) + 1e-9);
+            double ingotValue = Math.floor(10 * num(readJson(res.resolve("data/holeydigsite/holeydigsite/sell_values/" + metal + ".json")).get("ingot_copper_per_gram")) + 1e-9);
+            double up = per * partValue / ingotValue;
+            boolean upOk = up >= PART_UPLIFT_MIN && up <= PART_UPLIFT_MAX;
+            // a Tier 2 line's whole output of this metal goes through one machine
+            double ingotsPerMin = PLOT_T2_PER_MIN.getOrDefault("holeydigsite:" + metal, 0.0) / 10;
+            double capacity = 1200.0 / ticks;
+            boolean capOk = capacity >= ingotsPerMin;
+            double gain = ingotsPerMin * (per * partValue - ingotValue);
+            gainPerMin.put(item, gain);
+            uplift.put(item, up);
+            ok &= recipeOk && upOk && capOk;
+            System.out.printf("  %-16s %d per ingot (%d g each, %.0f c each = %.0f c, ingot %.0f c: x%.2f), %.1f s per ingot (%.0f ingots/min, a T2 line gives %.1f); gain on a full T2 line %.0f c/min [%s]%n",
+                    item, per, grams, partValue, per * partValue, ingotValue, up, ticks / 20.0, capacity, ingotsPerMin, gain,
+                    recipeOk && upOk && capOk ? "OK" : "FAIL");
+        }
+        // Rolling Mill: the best-paying T2 plot line (one metal per line); Press: the Dirtrock Folkiron line, nails and bolts alternating
+        double millGain = 0;
+        for (String k : new String[]{"folkiron_plate", "goldchro_plate", "silvane_plate", "orchremia_plate"}) millGain += gainPerMin.get(k) / 4;
+        double pressGain = (gainPerMin.get("folkiron_nail") + gainPerMin.get("folkiron_bolt")) / 2;
+        long millPrice = shopPrice(res, "rolling_mill"), pressPrice = shopPrice(res, "press");
+        double millPay = millPrice / millGain, pressPay = pressPrice / pressGain;
+        boolean millOk = millPay >= WORKSHOP_PAYBACK_MIN && millPay <= WORKSHOP_PAYBACK_MAX;
+        boolean pressOk = pressPay >= WORKSHOP_PAYBACK_MIN && pressPay <= WORKSHOP_PAYBACK_MAX;
+        ok &= millOk && pressOk;
+        System.out.printf("  rolling mill %d copper = %.1f gold; average gain over the four T2 lines +%.1f c/min -> pays back in %.0f min (target %.0f-%.0f) [%s]%n",
+                millPrice, millPrice / (double) GOLD, millGain, millPay, WORKSHOP_PAYBACK_MIN, WORKSHOP_PAYBACK_MAX, millOk ? "OK" : "OUT OF RANGE");
+        System.out.printf("  press        %d copper = %.1f gold; Folkiron line, nails and bolts alternating +%.1f c/min -> pays back in %.0f min (target %.0f-%.0f) [%s]%n",
+                pressPrice, pressPrice / (double) GOLD, pressGain, pressPay, WORKSHOP_PAYBACK_MIN, WORKSHOP_PAYBACK_MAX, pressOk ? "OK" : "OUT OF RANGE");
+        return ok;
+    }
+
+    // ------------------------------------------------------------------------------------------------
+    // Assembler: decor blocks from parts, no income
+    // ------------------------------------------------------------------------------------------------
+    /** The Assembler makes decor that has no sell value, so it earns nothing: it is priced as a convenience between the Press and the Rolling Mill. */
+    @SuppressWarnings("unchecked")
+    static boolean phaseAssembler(Path res) throws Exception {
+        System.out.println();
+        System.out.println("=== ASSEMBLER: DECOR BLOCKS FROM PARTS ===");
+        boolean ok = true;
+        // recipe file, result, result count, ticks, then item:count per input (same amounts as the old crafting recipes)
+        Object[][] rows = {
+                {"assembler_riveted_plate", "riveted_plate", 4, 60, new String[]{"folkiron_plate:4"}},
+                {"assembler_riveted_plate_slab", "riveted_plate_slab", 6, 40, new String[]{"riveted_plate:3"}},
+                {"assembler_bolted_beam", "bolted_beam", 2, 60, new String[]{"folkiron_bolt:2", "folkiron_plate:1"}},
+                {"assembler_studded_crate", "studded_crate", 1, 80, new String[]{"#planks:4", "folkiron_nail:4", "folkiron_plate:1"}}};
+        for (Object[] r : rows) {
+            Map<String, Object> recipe = readJson(res.resolve("data/holeydigsite/machine_recipes/" + r[0] + ".json"));
+            Map<String, Object> out = (Map<String, Object>) recipe.get("result");
+            List<Object> inputs = (List<Object>) recipe.get("inputs");
+            boolean recipeOk = ((String) recipe.get("machine")).equals("holeydigsite:assembler")
+                    && ((String) out.get("item")).equals("holeydigsite:" + r[1]) && ((Number) out.get("count")).intValue() == (int) r[2]
+                    && ((Number) recipe.get("ticks")).intValue() == (int) r[3] && inputs != null && inputs.size() == ((String[]) r[4]).length;
+            double cost = 0;
+            for (int i = 0; recipeOk && i < inputs.size(); i++) {
+                Map<String, Object> in = (Map<String, Object>) inputs.get(i);
+                String[] want = ((String[]) r[4])[i].split(":");
+                String have = in.containsKey("tag") ? "#" + ((String) in.get("tag")).replace("minecraft:", "") : ((String) in.get("item")).replace("holeydigsite:", "");
+                recipeOk = have.equals(want[0]) && ((Number) in.get("count")).intValue() == Integer.parseInt(want[1]);
+                if (recipeOk && !have.startsWith("#") && !have.startsWith("riveted")) {
+                    int grams = have.endsWith("plate") ? 10 : (have.endsWith("nail") ? 1 : 2);
+                    cost += Integer.parseInt(want[1]) * Math.floor(grams * sellValue(res, have) + 1e-9);
+                }
+            }
+            ok &= recipeOk;
+            System.out.printf("  %-20s makes %d in %.1f s, parts worth %.0f c (planks and plates inside Riveted Plate not counted) [%s]%n",
+                    r[1], (int) r[2], (int) r[3] / 20.0, cost, recipeOk ? "OK" : "FAIL");
+        }
+        long price = shopPrice(res, "assembler"), press = shopPrice(res, "press"), mill = shopPrice(res, "rolling_mill");
+        boolean priceOk = price > press && price < mill;
+        ok &= priceOk;
+        System.out.printf("  assembler %d copper = %.1f gold: dearer than the press (%d), cheaper than the rolling mill (%d), no income [%s]%n",
+                price, price / (double) GOLD, press, mill, priceOk ? "OK" : "OUT OF RANGE");
+        return ok;
+    }
+
+    // ------------------------------------------------------------------------------------------------
     // Phase Quick 1: Flawless gems & Varied weights per size
     // ------------------------------------------------------------------------------------------------
 
@@ -2437,6 +2546,95 @@ public class EconomySim {
         boolean poolsOk = commonPool.size() == 4 && rarePool.size() == 3 && epicPool.size() == 2;
         ok &= poolsOk;
         System.out.printf("  pool entries: common %d, rare %d, epic %d [%s]%n", commonPool.size(), rarePool.size(), epicPool.size(), poolsOk ? "OK" : "OFF");
+        return ok;
+    }
+
+    // ------------------------------------------------------------------------------------------------
+    // Phase Gold Rush: more finds, the first crate guarantee, rush events
+    // ------------------------------------------------------------------------------------------------
+    @SuppressWarnings("unchecked")
+    static boolean phaseGoldRush(Path res, double evDirt) throws Exception {
+        System.out.println();
+        System.out.println("=== PHASE GOLD RUSH: MORE FINDS, FIRST CRATE, RUSH EVENTS ===");
+        boolean ok = true;
+        Map<String, Object> rush = readJson(res.resolve("data/holeydigsite/events/gold_rush.json"));
+        Map<String, Object> solo = (Map<String, Object>) rush.get("single_player");
+        Map<String, Object> finds = (Map<String, Object>) readJson(res.resolve("data/holeydigsite/crates/prospector_crate.json")).get("finds");
+        double mult = num(rush.get("find_multiplier")), epicM = num(rush.get("epic_multiplier")), legM = num(rush.get("legendary_multiplier"));
+        double[] before = {2000, 1440, 1440, 3000};
+        double[] after = {num(finds.get("pan")), num(finds.get("sluice")), num(finds.get("drill")), num(finds.get("shovel"))};
+        double drillT1 = DRILL_CLUMPS_PER_MIN * 60, sluiceT1 = Math.min(DRILL_CLUMPS_PER_MIN * 60, SLUICE_CLUMPS_PER_MIN * 60);
+        double t2d = P30_T2_DRILL_PER_HOUR, t2s = Math.min(P30_T2_DRILL_PER_HOUR, P30_T2_SLUICE_PER_HOUR);
+        String[] stage = {"hand pan", "Starter Sluice", "Tier 1 line", "Tier 2 line", "event island Tier 1 line (found)"};
+        double[] b = new double[5], a = new double[5];
+        for (int k = 0; k < 2; k++) {
+            double[] f = k == 0 ? before : after;
+            double[] o = k == 0 ? b : a;
+            o[0] = P30_PAN_PER_HOUR / f[0];
+            o[1] = P30_STARTER_SLUICE_PER_HOUR / f[1];
+            o[2] = drillT1 / f[2] + sluiceT1 / f[1];
+            o[3] = t2d / f[2] + t2s / f[1];
+            o[4] = o[2];
+        }
+        for (int i = 0; i < 5; i++) {
+            System.out.printf("  crates per hour, %-34s before %.2f, after %.2f (x%.2f), in a rush %.2f%n", stage[i], b[i], a[i], a[i] / b[i], a[i] * mult);
+        }
+        boolean raised = true;
+        for (int i = 0; i < 5; i++) raised &= a[i] / b[i] >= 1.45 && a[i] / b[i] <= 1.55;
+        ok &= raised;
+        System.out.printf("  every stage about 1.5x [%s]%n", raised ? "OK" : "OFF");
+
+        double firstRolls = num(rush.get("first_crate_rolls"));
+        double panMin = firstRolls / P30_PAN_PER_HOUR * 60;
+        double pBefore = 1 - Math.pow(1 - 1 / after[0], firstRolls);
+        boolean firstOk = panMin >= 35 && panMin <= 45;
+        ok &= firstOk;
+        System.out.printf("  first crate guaranteed after %.0f find rolls = %.0f min of hand panning (target 30-45); %.0f%% of players find one before it by luck [%s]%n",
+                firstRolls, panMin, 100 * pBefore, firstOk ? "OK" : "OFF");
+        System.out.printf("    a hand panner waits on average %.0f min for a first crate without the guarantee, %.0f min with it%n",
+                after[0] / P30_PAN_PER_HOUR * 60, (1 - Math.pow(1 - 1 / after[0], firstRolls)) * after[0] / P30_PAN_PER_HOUR * 60);
+
+        double shop = num(readJson(res.resolve("data/holeydigsite/holeydigsite/shop_items/outback_crate.json")).get("chips"));
+        double bought = EVENT_LINE_CHIPS[0] / shop, found = a[4];
+        double legBase = 0.01, legRush = legBase * legM;
+        double perHourNormal = (bought + found) * legBase;
+        double perHourRush = bought * legBase + found * mult * legRush;
+        double week = 10, rushH = 2;
+        double perWeek = (week - rushH) * perHourNormal + rushH * perHourRush;
+        double hoursRush = week / perWeek, hoursPlain = 1 / perHourNormal;
+        boolean opalOk = hoursRush >= 50 && hoursRush <= 70;
+        ok &= opalOk;
+        System.out.printf("  Black Opal on an event Tier 1 line (bought %.2f + found %.2f crates/h): no rushes %.0f h, 10 h a week with a 2 h rush every week %.0f h (target 50-70) [%s]%n",
+                bought, found, hoursPlain, hoursRush, opalOk ? "OK" : "OFF");
+        double gapAvg = (num(solo.get("gap_min_hours")) + num(solo.get("gap_max_hours"))) / 2, len = num(solo.get("length_minutes")) / 60.0;
+        double share = len / (gapAvg + len);
+        double soloRate = (1 - share) * perHourNormal + share * perHourRush;
+        System.out.printf("  single player: a %.0f min rush every %.0f h of play is %.1f%% of play time; Black Opal about %.0f h%n",
+                len * 60, gapAvg, 100 * share, 1 / soloRate);
+
+        Map<String, Object> pros = readJson(res.resolve("data/holeydigsite/crates/prospector_crate.json"));
+        Map<String, Object> pools = (Map<String, Object>) pros.get("pools");
+        String[] rar = {"common", "rare", "epic", "legendary"};
+        double[] p = {0.80, 0.16, 0.03, 0.01};
+        double[] pr = {0.76, 0.16, 0.03 * epicM, 0.01 * legM};
+        double skin = 0, skinRush = 0;
+        for (int i = 0; i < 4; i++) {
+            List<Object> pool = (List<Object>) pools.get(rar[i]);
+            int s = 0;
+            for (Object o : pool) if (((Map<String, Object>) o).containsKey("skin")) s++;
+            skin += p[i] * s / pool.size();
+            skinRush += pr[i] * s / pool.size();
+        }
+        double lineAll = a[3] + a[0];
+        System.out.printf("  skins per crate %.2f (%.2f in a rush); skins per hour on hand pan + Tier 2 line: before %.2f, after %.2f, in a rush %.2f%n",
+                skin, skinRush, (b[3] + b[0]) * skin, lineAll * skin, lineAll * mult * skinRush);
+        double cutter = num(readJson(res.resolve("data/holeydigsite/holeydigsite/shop_items/bolt_cutters.json")).get("price"));
+        double t1Hour = evDirt * DRILL_CLUMPS_PER_MIN * 60;
+        double sink = a[2] * cutter / t1Hour, sinkRush = a[2] * mult * cutter / t1Hour;
+        boolean sinkOk = sink <= 0.08 && sinkRush <= 0.15;
+        ok &= sinkOk;
+        System.out.printf("  Bolt Cutters: a Tier 1 line finds %.2f crates/h, cutters cost %.1f%% of its income (%.1f%% in a rush) [%s]%n",
+                a[2], 100 * sink, 100 * sinkRush, sinkOk ? "OK" : "OFF");
         return ok;
     }
 }

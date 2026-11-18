@@ -42,7 +42,13 @@ public class HotForgeBlock extends ForgeBlock {
     /** More embers than the plain Forge. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!com.holeydigsite.util.GraphicsConfig.particle(random)) {
+            return;
+        }
         super.animateTick(state, level, pos, random);
+        if (state.getValue(LIT) && com.holeydigsite.util.GraphicsConfig.cinematic()) {
+            com.holeydigsite.util.MachineFx.forge(level, pos, true, random);
+        }
         if (state.getValue(LIT)) {
             Direction facing = state.getValue(FACING);
             level.addParticle(ParticleTypes.FLAME, pos.getX() + 0.5 + facing.getStepX() * 0.52 + (random.nextDouble() - 0.5) * 0.5 * Math.abs(facing.getStepZ()),

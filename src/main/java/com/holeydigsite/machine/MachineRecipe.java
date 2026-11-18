@@ -18,7 +18,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Data-driven recipe for water-powered machines (Threshing Drum, Rope Machine, Sawmill).
+ * Data-driven recipe for water-powered machines. "ingredient" / "ingredients" are alternatives (any one starts the
+ * recipe); "inputs" is a set where every entry is needed, with its count.
  */
 public class MachineRecipe {
     public record IngredientEntry(@Nullable Item item, @Nullable TagKey<Item> tag, int count) {
@@ -37,8 +38,14 @@ public class MachineRecipe {
     private final List<IngredientEntry> ingredients;
     private final ItemStack result;
     private final int ticks;
+    private final boolean set;
 
     public MachineRecipe(ResourceLocation id, ResourceLocation machine, String mode, List<IngredientEntry> ingredients, ItemStack result, int ticks) {
+        this(id, machine, mode, ingredients, result, ticks, false);
+    }
+
+    public MachineRecipe(ResourceLocation id, ResourceLocation machine, String mode, List<IngredientEntry> ingredients, ItemStack result, int ticks, boolean set) {
+        this.set = set;
         this.id = id;
         this.machine = machine;
         this.mode = mode == null ? "" : mode;
@@ -53,6 +60,7 @@ public class MachineRecipe {
     public List<IngredientEntry> ingredients() { return ingredients; }
     public ItemStack result() { return result.copy(); }
     public int ticks() { return ticks; }
+    public boolean isSet() { return set; }
 
     public boolean matches(ResourceLocation machineId, String currentMode, ItemStack stack) {
         if (!this.machine.equals(machineId)) return false;
@@ -77,7 +85,16 @@ public class MachineRecipe {
         int ticks = GsonHelper.getAsInt(json, "ticks", 20);
 
         List<IngredientEntry> ingredients = new ArrayList<>();
-        if (json.has("ingredients")) {
+        boolean set = false;
+        if (json.has("inputs")) {
+            set = true;
+            for (JsonElement el : json.getAsJsonArray("inputs")) {
+                ingredients.add(parseIngredient(el.getAsJsonObject()));
+            }
+            if (ingredients.isEmpty()) {
+                throw new IllegalArgumentException("Recipe " + id + " has an empty inputs list");
+            }
+        } else if (json.has("ingredients")) {
             JsonArray arr = json.getAsJsonArray("ingredients");
             for (JsonElement el : arr) {
                 ingredients.add(parseIngredient(el.getAsJsonObject()));
@@ -85,7 +102,7 @@ public class MachineRecipe {
         } else if (json.has("ingredient")) {
             ingredients.add(parseIngredient(json.getAsJsonObject("ingredient")));
         } else {
-            throw new IllegalArgumentException("Recipe " + id + " has neither ingredient nor ingredients");
+            throw new IllegalArgumentException("Recipe " + id + " has no ingredient, ingredients or inputs");
         }
 
         JsonObject resObj = GsonHelper.getAsJsonObject(json, "result");
@@ -97,7 +114,7 @@ public class MachineRecipe {
         }
         ItemStack result = new ItemStack(resItem, resCount);
 
-        return new MachineRecipe(id, machine, mode, ingredients, result, ticks);
+        return new MachineRecipe(id, machine, mode, ingredients, result, ticks, set);
     }
 
     private static IngredientEntry parseIngredient(JsonObject obj) {

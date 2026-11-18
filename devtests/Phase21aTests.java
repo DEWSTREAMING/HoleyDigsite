@@ -41,7 +41,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Phase 21a (sandbox only): Prospector's Ledger core tests – milestones, ongoing Renown & caps, level curve,
+ * Phase 21a (sandbox only): Prospector's Ledger core tests: milestones, ongoing Renown & caps, level curve,
  * reward claiming (components, ingot weight, full-inventory drop, 21b skip), persistence across death and save/load,
  * starter Ledger on first join, old-world grant on first open, and custom triggers.
  */

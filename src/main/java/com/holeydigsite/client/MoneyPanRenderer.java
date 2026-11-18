@@ -22,6 +22,11 @@ public class MoneyPanRenderer implements BlockEntityRenderer<MoneyPanBlockEntity
     public MoneyPanRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override
+    public int getViewDistance() {
+        return (int) FloatingText.textRange();
+    }
+
+    @Override
     public void render(MoneyPanBlockEntity pan, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         long balance = pan.balance();
         if (balance <= 0 || !FloatingText.focused(pan.getBlockPos(), 0.3)) {

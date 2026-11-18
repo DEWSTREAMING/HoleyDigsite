@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -97,6 +98,8 @@ public class ClumpBeltBlock extends BaseEntityBlock implements ItemTarget, Water
 
     /** Block event id when a clump bounces off a full pan. */
     public static final int EVENT_BOUNCE = 1;
+    /** Poll interval in ticks while a blocked belt is waiting on a non-belt target. */
+    public static final int RECHECK_TICKS = 5;
 
     /** Top of the belt surface in blocks where items sit. */
     public static final float SURFACE = 1.0F;
@@ -318,6 +321,10 @@ public class ClumpBeltBlock extends BaseEntityBlock implements ItemTarget, Water
         boolean powered = level.hasNeighborSignal(pos);
         if (powered != state.getValue(POWERED) && level.getBlockEntity(pos) instanceof ClumpBeltBlockEntity belt) {
             setStopFlag(level, pos, state, belt, POWERED, powered);
+            state = level.getBlockState(pos);
+        }
+        if (running(state) && state.getValue(MODE) == BeltMode.BLOCKED) {
+            level.scheduleTick(pos, this, 1);
         }
     }
 
@@ -460,6 +467,9 @@ public class ClumpBeltBlock extends BaseEntityBlock implements ItemTarget, Water
         if (!oldState.is(this) || oldState.getValue(FACING) != state.getValue(FACING)) {
             markWater(level, pos, state);
         }
+        if (!level.isClientSide) {
+            wakeBlockedNeighbors(level, pos);
+        }
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -475,15 +485,54 @@ public class ClumpBeltBlock extends BaseEntityBlock implements ItemTarget, Water
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if (!running(state) || state.getValue(MODE) == BeltMode.EMPTY) {
+        if (!running(state) || state.getValue(MODE) != BeltMode.MOVING) {
             return null;
         }
-        if (level.isClientSide) {
-            return state.getValue(MODE) == BeltMode.MOVING
-                    ? createTickerHelper(type, ModBlockEntities.CLUMP_BELT.get(), ClumpBeltBlockEntity::clientTick)
-                    : null;
+        return createTickerHelper(type, ModBlockEntities.CLUMP_BELT.get(),
+                level.isClientSide ? ClumpBeltBlockEntity::clientTick : ClumpBeltBlockEntity::serverTick);
+    }
+
+    /** Periodic recheck for running belts whose exit is blocked. */
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!running(state) || state.getValue(MODE) != BeltMode.BLOCKED) {
+            return;
         }
-        return createTickerHelper(type, ModBlockEntities.CLUMP_BELT.get(), ClumpBeltBlockEntity::serverTick);
+        if (level.getBlockEntity(pos) instanceof ClumpBeltBlockEntity belt) {
+            ClumpBeltBlockEntity.serverTick(level, pos, state, belt);
+            BlockState after = level.getBlockState(pos);
+            if (after.is(this) && running(after) && after.getValue(MODE) == BeltMode.BLOCKED) {
+                level.scheduleTick(pos, this, belt.isBlockedByBelt(level, pos, after) ? RECHECK_TICKS * 4 : RECHECK_TICKS);
+            }
+        }
+    }
+
+    /** Schedules a next-tick check on adjacent blocked belts that may feed into or past {@code pos}. */
+    public static void wakeBlockedNeighbors(Level level, BlockPos pos) {
+        if (level.isClientSide) {
+            return;
+        }
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockPos base = pos.relative(d);
+            wakeBlocked(level, base);
+            wakeBlocked(level, base.above());
+            wakeBlocked(level, base.below());
+        }
+        // belts feeding the chutes stacked above this one
+        BlockPos up = pos.above();
+        for (int i = 0; i < 64 && level.getBlockState(up).getBlock() instanceof com.holeydigsite.transport.DropChuteBlock; i++) {
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                wakeBlocked(level, up.relative(d));
+            }
+            up = up.above();
+        }
+    }
+
+    private static void wakeBlocked(Level level, BlockPos pos) {
+        BlockState s = level.getBlockState(pos);
+        if (s.getBlock() instanceof ClumpBeltBlock b && running(s) && s.getValue(MODE) == BeltMode.BLOCKED) {
+            level.scheduleTick(pos, b, 1);
+        }
     }
 
     // ------------------------------------------------------------------------------------------------
@@ -580,6 +629,7 @@ public class ClumpBeltBlock extends BaseEntityBlock implements ItemTarget, Water
                 }
             }
             markWater(level, pos, state);
+            wakeBlockedNeighbors(level, pos);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }

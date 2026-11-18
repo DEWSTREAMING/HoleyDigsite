@@ -37,6 +37,9 @@ public class GemCutterBlock extends ClumpBeltBlock {
 
     /** Client, a few sparks at the wheel. */
     public static void sparks(Level level, BlockPos pos, BlockState state) {
+        if (!com.holeydigsite.util.GraphicsConfig.particle(level.random)) {
+            return;
+        }
         Direction f = state.getValue(FACING);
         double x = pos.getX() + 0.5 + f.getStepX() * 0.02, y = pos.getY() + 1.05, z = pos.getZ() + 0.5 + f.getStepZ() * 0.02;
         for (int i = 0; i < 2; i++) {

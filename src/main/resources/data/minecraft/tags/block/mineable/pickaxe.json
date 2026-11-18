@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "holeydigsite:water_intake",
+    "holeydigsite:riveted_plate",
+    "holeydigsite:riveted_plate_slab",
+    "holeydigsite:bolted_beam",
     "holeydigsite:water_pipe",
     "holeydigsite:mining_drill",
     "holeydigsite:clump_belt",

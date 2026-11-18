@@ -22,7 +22,7 @@ import java.util.WeakHashMap;
 
 /**
  * Draws the stacks lying on a Sell Pad / Buy Pad in a 3x3 grid, and the floating total ("2 gold 6 silver", "Total: ...").
- * An empty pad returns immediately; items are drawn only within {@link FloatingText#ITEM_RANGE} and the text within
+ * An empty pad returns immediately; items are drawn only within the graphics setting's item range and the text within
  * {@link FloatingText#TEXT_RANGE}. The text is rebuilt only when the contents change (cached per block entity).
  */
 public class PadRenderer implements BlockEntityRenderer<PadBlockEntity> {
@@ -39,9 +39,14 @@ public class PadRenderer implements BlockEntityRenderer<PadBlockEntity> {
     }
 
     @Override
+    public int getViewDistance() {
+        return (int) FloatingText.itemRange();
+    }
+
+    @Override
     public void render(PadBlockEntity pad, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         List<ItemStack> items = pad.contents();
-        if (pad.getLevel() == null || !FloatingText.near(pad.getBlockPos(), FloatingText.ITEM_RANGE)) {
+        if (pad.getLevel() == null || !FloatingText.near(pad.getBlockPos(), FloatingText.itemRange())) {
             return;
         }
         if (pad.getBlockState().getBlock() instanceof com.holeydigsite.sellpad.EventSellPadBlock && FloatingText.focused(pad.getBlockPos(), 0.3)
@@ -56,8 +61,13 @@ public class PadRenderer implements BlockEntityRenderer<PadBlockEntity> {
         if (items.isEmpty()) {
             return;
         }
+        boolean cin = com.holeydigsite.util.GraphicsConfig.cinematic();
         for (int i = 0; i < items.size(); i++) {
             ItemStack s = items.get(i);
+            if (cin) {
+                net.minecraft.core.BlockPos bp = pad.getBlockPos();
+                CinematicFx.glint(pad.getLevel(), bp, i, s, bp.getX() + CELLS[i % 3] / 16.0, bp.getY() + TOP + 0.08, bp.getZ() + CELLS[i / 3] / 16.0);
+            }
             pose.pushPose();
             pose.translate(CELLS[i % 3] / 16.0, TOP + 0.001, CELLS[i / 3] / 16.0);
             pose.mulPose(Axis.YP.rotationDegrees(i * 37.0F));

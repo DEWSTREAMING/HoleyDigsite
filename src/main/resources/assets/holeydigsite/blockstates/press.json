@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,mode=nails,water_powered=false,working=false": {
+      "model": "holeydigsite:block/press"
+    },
+    "facing=north,mode=nails,water_powered=false,working=true": {
+      "model": "holeydigsite:block/press_working"
+    },
+    "facing=north,mode=nails,water_powered=true,working=false": {
+      "model": "holeydigsite:block/press"
+    },
+    "facing=north,mode=nails,water_powered=true,working=true": {
+      "model": "holeydigsite:block/press_working"
+    },
+    "facing=north,mode=bolts,water_powered=false,working=false": {
+      "model": "holeydigsite:block/press"
+    },
+    "facing=north,mode=bolts,water_powered=false,working=true": {
+      "model": "holeydigsite:block/press_working"
+    },
+    "facing=north,mode=bolts,water_powered=true,working=false": {
+      "model": "holeydigsite:block/press"
+    },
+    "facing=north,mode=bolts,water_powered=true,working=true": {
+      "model": "holeydigsite:block/press_working"
+    },
+    "facing=east,mode=nails,water_powered=false,working=false": {
+      "model": "holeydigsite:block/press",
+      "y": 90
+    },
+    "facing=east,mode=nails,water_powered=false,working=true": {
+      "model": "holeydigsite:block/press_working",
+      "y": 90
+    },
+    "facing=east,mode=nails,water_powered=true,working=false": {
+      "model": "holeydigsite:block/press",
+      "y": 90
+    },
+    "facing=east,mode=nails,water_powered=true,working=true": {
+      "model": "holeydigsite:block/press_working",
+      "y": 90
+    },
+    "facing=east,mode=bolts,water_powered=false,working=false": {
+      "model": "holeydigsite:block/press",
+      "y": 90
+    },
+    "facing=east,mode=bolts,water_powered=false,working=true": {
+      "model": "holeydigsite:block/press_working",
+      "y": 90
+    },
+    "facing=east,mode=bolts,water_powered=true,working=false": {
+      "model": "holeydigsite:block/press",
+      "y": 90
+    },
+    "facing=east,mode=bolts,water_powered=true,working=true": {
+      "model": "holeydigsite:block/press_working",
+      "y": 90
+    },
+    "facing=south,mode=nails,water_powered=false,working=false": {
+      "model": "holeydigsite:block/press",
+      "y": 180
+    },
+    "facing=south,mode=nails,water_powered=false,working=true": {
+      "model": "holeydigsite:block/press_working",
+      "y": 180
+    },
+    "facing=south,mode=nails,water_powered=true,working=false": {
+      "model": "holeydigsite:block/press",
+      "y": 180
+    },
+    "facing=south,mode=nails,water_powered=true,working=true": {
+      "model": "holeydigsite:block/press_working",
+      "y": 180
+    },
+    "facing=south,mode=bolts,water_powered=false,working=false": {
+      "model": "holeydigsite:block/press",
+      "y": 180
+    },
+    "facing=south,mode=bolts,water_powered=false,working=true": {
+      "model": "holeydigsite:block/press_working",
+      "y": 180
+    },
+    "facing=south,mode=bolts,water_powered=true,working=false": {
+      "model": "holeydigsite:block/press",
+      "y": 180
+    },
+    "facing=south,mode=bolts,water_powered=true,working=true": {
+      "model": "holeydigsite:block/press_working",
+      "y": 180
+    },
+    "facing=west,mode=nails,water_powered=false,working=false": {
+      "model": "holeydigsite:block/press",
+      "y": 270
+    },
+    "facing=west,mode=nails,water_powered=false,working=true": {
+      "model": "holeydigsite:block/press_working",
+      "y": 270
+    },
+    "facing=west,mode=nails,water_powered=true,working=false": {
+      "model": "holeydigsite:block/press",
+      "y": 270
+    },
+    "facing=west,mode=nails,water_powered=true,working=true": {
+      "model": "holeydigsite:block/press_working",
+      "y": 270
+    },
+    "facing=west,mode=bolts,water_powered=false,working=false": {
+      "model": "holeydigsite:block/press",
+      "y": 270
+    },
+    "facing=west,mode=bolts,water_powered=false,working=true": {
+      "model": "holeydigsite:block/press_working",
+      "y": 270
+    },
+    "facing=west,mode=bolts,water_powered=true,working=false": {
+      "model": "holeydigsite:block/press",
+      "y": 270
+    },
+    "facing=west,mode=bolts,water_powered=true,working=true": {
+      "model": "holeydigsite:block/press_working",
+      "y": 270
+    }
+  }
+}

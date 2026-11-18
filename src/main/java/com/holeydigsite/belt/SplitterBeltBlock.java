@@ -82,6 +82,9 @@ public class SplitterBeltBlock extends ClumpBeltBlock {
     public static BlockState toggle(Level level, BlockPos pos, BlockState state, Player player) {
         BlockState next = state.setValue(TWO_WAY, !state.getValue(TWO_WAY));
         level.setBlock(pos, next, Block.UPDATE_ALL);
+        if (ClumpBeltBlock.running(next) && next.getValue(MODE) == BeltMode.BLOCKED) {
+            level.scheduleTick(pos, next.getBlock(), 1);
+        }
         level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5F, 1.2F);
         if (player != null) {
             player.displayClientMessage(Component.translatable(next.getValue(TWO_WAY)

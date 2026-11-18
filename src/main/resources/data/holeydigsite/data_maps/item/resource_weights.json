@@ -665,6 +665,42 @@
       "grams": 1,
       "form": "raw",
       "meltable": false
+    },
+    "holeydigsite:folkiron_plate": {
+      "material": "holeydigsite:folkiron_plate",
+      "grams": 10,
+      "form": "part",
+      "meltable": false
+    },
+    "holeydigsite:goldchro_plate": {
+      "material": "holeydigsite:goldchro_plate",
+      "grams": 10,
+      "form": "part",
+      "meltable": false
+    },
+    "holeydigsite:silvane_plate": {
+      "material": "holeydigsite:silvane_plate",
+      "grams": 10,
+      "form": "part",
+      "meltable": false
+    },
+    "holeydigsite:orchremia_plate": {
+      "material": "holeydigsite:orchremia_plate",
+      "grams": 10,
+      "form": "part",
+      "meltable": false
+    },
+    "holeydigsite:folkiron_nail": {
+      "material": "holeydigsite:folkiron_nail",
+      "grams": 1,
+      "form": "part",
+      "meltable": false
+    },
+    "holeydigsite:folkiron_bolt": {
+      "material": "holeydigsite:folkiron_bolt",
+      "grams": 2,
+      "form": "part",
+      "meltable": false
     }
   }
 }

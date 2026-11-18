@@ -1,0 +1,19 @@
+{
+  "machine": "holeydigsite:assembler",
+  "mode": "bolted_beam",
+  "inputs": [
+    {
+      "item": "holeydigsite:folkiron_bolt",
+      "count": 2
+    },
+    {
+      "item": "holeydigsite:folkiron_plate",
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "holeydigsite:bolted_beam",
+    "count": 2
+  },
+  "ticks": 60
+}

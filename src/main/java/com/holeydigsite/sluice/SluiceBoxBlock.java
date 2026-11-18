@@ -575,6 +575,9 @@ public class SluiceBoxBlock extends BaseEntityBlock implements WaterNetworkBlock
     /** Adds particles and sounds while working. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!com.holeydigsite.util.GraphicsConfig.particle(random)) {
+            return;
+        }
         if (state.getValue(STATUS) != SluiceStatus.WORKING) {
             return;
         }
@@ -588,6 +591,9 @@ public class SluiceBoxBlock extends BaseEntityBlock implements WaterNetworkBlock
                     y,
                     z + (random.nextDouble() - 0.5) * (facing.getAxis() == Direction.Axis.Z ? 0.2 : 0.7),
                     facing.getStepX() * 0.05, 0.1, facing.getStepZ() * 0.05);
+        }
+        if (com.holeydigsite.util.GraphicsConfig.cinematic()) {
+            com.holeydigsite.util.MachineFx.sluice(level, pos, facing, random);
         }
         if (random.nextInt(3) == 0) {
             level.playLocalSound(pos, SoundEvents.WATER_AMBIENT, SoundSource.BLOCKS, 0.15F, 1.1F + random.nextFloat() * 0.2F, false);

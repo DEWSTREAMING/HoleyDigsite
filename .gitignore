@@ -46,4 +46,5 @@ __pycache__/
 run-shots/
 run-shots-shaders/
 run-shots-log.txt
+run-bench/
 run-yard/

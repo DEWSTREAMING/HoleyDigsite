@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
@@ -30,6 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
@@ -60,6 +62,20 @@ public abstract class WaterProcessingBlock extends BaseEntityBlock implements Wa
     }
 
     @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!com.holeydigsite.util.GraphicsConfig.cinematic() || !state.getValue(WORKING)) {
+            return;
+        }
+        if (this instanceof SawmillBlock) {
+            com.holeydigsite.util.MachineFx.sawmill(level, pos, state.getValue(FACING), random);
+        } else if (this instanceof ThreshingDrumBlock) {
+            com.holeydigsite.util.MachineFx.threshingDrum(level, pos, random);
+        } else if (this instanceof RopeMachineBlock) {
+            com.holeydigsite.util.MachineFx.ropeMachine(level, pos, random);
+        }
+    }
+
+    @Override
     public RenderShape getRenderShape(BlockState state) {
         return RenderShape.MODEL;
     }
@@ -75,6 +91,19 @@ public abstract class WaterProcessingBlock extends BaseEntityBlock implements Wa
     @Override
     public Role waterRole() {
         return Role.MACHINE;
+    }
+
+    /** Applies a mode change on the server, plays the lever click, notifies the player and restarts recipe checks. */
+    public static <M extends Enum<M> & StringRepresentable> void applyMode(
+            Level level, BlockPos pos, BlockState state, EnumProperty<M> prop, M next, Player player, String messageKey) {
+        if (!level.isClientSide) {
+            level.setBlock(pos, state.setValue(prop, next), 3);
+            level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.6F, 1.2F);
+            player.displayClientMessage(Component.translatable(messageKey), true);
+            if (level.getBlockEntity(pos) instanceof WaterProcessingBlockEntity be) {
+                be.checkStartRecipe();
+            }
+        }
     }
 
     @Override
@@ -133,7 +162,7 @@ public abstract class WaterProcessingBlock extends BaseEntityBlock implements Wa
                 }
                 return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }
-            if (be.isInputFull() || be.isBufferFull()) {
+            if (be.isBufferFull() || be.inputRoom(stack) <= 0) {
                 if (!level.isClientSide) {
                     player.displayClientMessage(Component.translatable("message.holeydigsite.machine.buffer_full"), true);
                 }
@@ -141,7 +170,7 @@ public abstract class WaterProcessingBlock extends BaseEntityBlock implements Wa
             }
             if (be.canAcceptInput(stack)) {
                 if (!level.isClientSide) {
-                    int space = be.availableInputSpace();
+                    int space = be.inputRoom(stack);
                     int count = player.isShiftKeyDown() ? 1 : Math.min(stack.getCount(), space);
                     if (count > 0) {
                         ItemStack taken = stack.split(count);

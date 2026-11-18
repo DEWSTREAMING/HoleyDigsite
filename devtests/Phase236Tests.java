@@ -319,40 +319,52 @@ public class Phase236Tests {
 
     @GameTest(template = "empty_long")
     public static void assayersPickCountIsRightInStructure(GameTestHelper h) {
-        clear(h);
         ServerLevel level = h.getLevel();
-        BlockPos origin = h.absolutePos(new BlockPos(12, 1, 2));
+        BlockPos base = far(51);
+        BlockPos origin = base.offset(12, 1, 2);
+        List<BlockPos> placed = new ArrayList<>();
+        try {
+            // Place known counts: 3 Abyssal, 12 Deep, 5 Sand, 7 Gravel
+            // Abyssal x3
+            for (int i = 0; i < 3; i++) {
+                BlockPos p = base.offset(1 + i, 1, 1);
+                level.setBlock(p, ModBlocks.ABYSSAL_DIRTROCK.get().defaultBlockState(), 3);
+                placed.add(p);
+            }
+            // Deep x12
+            for (int i = 0; i < 12; i++) {
+                BlockPos p = base.offset(1 + i, 1, 2);
+                level.setBlock(p, ModBlocks.DEEP_DIRTROCK.get().defaultBlockState(), 3);
+                placed.add(p);
+            }
+            // Sandrock x5
+            for (int i = 0; i < 5; i++) {
+                BlockPos p = base.offset(1 + i, 1, 3);
+                level.setBlock(p, ModBlocks.SANDROCK.get().defaultBlockState(), 3);
+                placed.add(p);
+            }
+            // Gravelrock x7
+            for (int i = 0; i < 7; i++) {
+                BlockPos p = base.offset(1 + i, 1, 4);
+                level.setBlock(p, ModBlocks.GRAVELROCK.get().defaultBlockState(), 3);
+                placed.add(p);
+            }
 
-        // Place known counts: 3 Abyssal, 12 Deep, 5 Sand, 7 Gravel
-        // Abyssal x3
-        for (int i = 0; i < 3; i++) {
-            level.setBlock(h.absolutePos(new BlockPos(1 + i, 1, 1)), ModBlocks.ABYSSAL_DIRTROCK.get().defaultBlockState(), 3);
-        }
-        // Deep x12
-        for (int i = 0; i < 12; i++) {
-            level.setBlock(h.absolutePos(new BlockPos(1 + i, 1, 2)), ModBlocks.DEEP_DIRTROCK.get().defaultBlockState(), 3);
-        }
-        // Sandrock x5
-        for (int i = 0; i < 5; i++) {
-            level.setBlock(h.absolutePos(new BlockPos(1 + i, 1, 3)), ModBlocks.SANDROCK.get().defaultBlockState(), 3);
-        }
-        // Gravelrock x7
-        for (int i = 0; i < 7; i++) {
-            level.setBlock(h.absolutePos(new BlockPos(1 + i, 1, 4)), ModBlocks.GRAVELROCK.get().defaultBlockState(), 3);
-        }
+            AssayersPickItem.RockCounts counts = AssayersPickItem.countScan(level, origin, AssayersPickItem.RANGE);
+            check(h, counts.abyssal() == 3, "abyssal count expected 3, got: " + counts.abyssal());
+            check(h, counts.deep() == 12, "deep count expected 12, got: " + counts.deep());
+            check(h, counts.sand() == 5, "sand count expected 5, got: " + counts.sand());
+            check(h, counts.gravel() == 7, "gravel count expected 7, got: " + counts.gravel());
 
-        AssayersPickItem.RockCounts counts = AssayersPickItem.countScan(level, origin, AssayersPickItem.RANGE);
-        check(h, counts.abyssal() == 3, "abyssal count expected 3, got: " + counts.abyssal());
-        check(h, counts.deep() == 12, "deep count expected 12, got: " + counts.deep());
-        check(h, counts.sand() == 5, "sand count expected 5, got: " + counts.sand());
-        check(h, counts.gravel() == 7, "gravel count expected 7, got: " + counts.gravel());
+            Component msg = AssayersPickItem.countsMessage(counts);
+            String text = msg.getString();
+            check(h, text.equals("3 Abyssal, 12 Deep, 5 Sand, 7 Gravel"), "counts text matches: " + text);
+            check(h, text.length() <= 55, "counts message fits within 55 characters: " + text.length());
 
-        Component msg = AssayersPickItem.countsMessage(counts);
-        String text = msg.getString();
-        check(h, text.equals("3 Abyssal, 12 Deep, 5 Sand, 7 Gravel"), "counts text matches: " + text);
-        check(h, text.length() <= 55, "counts message fits within 55 characters: " + text.length());
-
-        h.succeed();
+            h.succeed();
+        } finally {
+            for (BlockPos p : placed) level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+        }
     }
 
     // ------------------------------------------------------------------------------------------------

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "holeydigsite:block/bolted_beam"
+    },
+    "axis=z": {
+      "model": "holeydigsite:block/bolted_beam_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "holeydigsite:block/bolted_beam_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

@@ -149,6 +149,7 @@ public final class ModCreativeTabs {
                             output.accept(ModItems.FILTER_BELT.get());
                             output.accept(ModItems.GEM_CUTTER.get());
                             output.accept(ModItems.BELT_SPLITTER.get());
+                            output.accept(ModItems.DROP_CHUTE.get());
                         }));
                         slots.add(new Slot(760, () -> {
                             // Plot exclusive kiosk items
@@ -166,7 +167,10 @@ public final class ModCreativeTabs {
                             // Seed Screen, seeds and foods
                             for (var it : new net.neoforged.neoforge.registries.DeferredItem<?>[]{ModItems.SEED_SCREEN, ModItems.SCYTHE, ModItems.SPRINKLER, ModItems.FLOOD_GATE, ModItems.GLOWROOT_SEEDS, ModItems.GLOWROOT,
                                     ModItems.ROASTED_GLOWROOT, ModItems.RIVERBEAN_SEEDS, ModItems.RIVERBEAN, ModItems.RIVERBEAN_STEW,
-                                    ModItems.DUNE_MELON_SEEDS, ModItems.DUNE_MELON_SLICE, ModItems.DUNE_MELON_JUICE, ModItems.HEMP_SEEDS, ModItems.HEMP, ModItems.FIBRE, ModItems.ROPE, ModItems.BEAM, ModItems.PIT_PROP, ModItems.THRESHING_DRUM, ModItems.ROPE_MACHINE, ModItems.SAWMILL}) {
+                                    ModItems.DUNE_MELON_SEEDS, ModItems.DUNE_MELON_SLICE, ModItems.DUNE_MELON_JUICE, ModItems.HEMP_SEEDS, ModItems.HEMP, ModItems.FIBRE, ModItems.ROPE, ModItems.BEAM, ModItems.PIT_PROP, ModItems.THRESHING_DRUM, ModItems.ROPE_MACHINE, ModItems.SAWMILL,
+                                    ModItems.ROLLING_MILL, ModItems.PRESS, ModItems.ASSEMBLER, ModItems.FOLKIRON_PLATE, ModItems.GOLDCHRO_PLATE, ModItems.SILVANE_PLATE, ModItems.ORCHREMIA_PLATE,
+                                    ModItems.FOLKIRON_NAIL, ModItems.FOLKIRON_BOLT,
+                                    ModItems.RIVETED_PLATE, ModItems.RIVETED_PLATE_SLAB, ModItems.BOLTED_BEAM, ModItems.STUDDED_CRATE}) {
                                 output.accept(it.get());
                             }
                         }));

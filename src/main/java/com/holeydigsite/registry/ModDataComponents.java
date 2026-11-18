@@ -112,6 +112,12 @@ public final class ModDataComponents {
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL));
 
+    /** {@code holeydigsite:found_in_rush}, true on a crate found during a Gold Rush. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> FOUND_IN_RUSH =
+            DATA_COMPONENTS.registerComponentType("found_in_rush", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
     /** {@code holeydigsite:flawless}, true on a rare jackpot gem. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> FLAWLESS =
             DATA_COMPONENTS.registerComponentType("flawless", builder -> builder

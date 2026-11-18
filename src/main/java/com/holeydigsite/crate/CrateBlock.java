@@ -48,6 +48,8 @@ public class CrateBlock extends HorizontalDirectionalBlock {
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     /** A padlocked crate: needs Bolt Cutters before it opens. */
     public static final BooleanProperty LOCKED = BooleanProperty.create("locked");
+    /** A crate found in a Gold Rush: better odds for epic and legendary when it is opened. */
+    public static final BooleanProperty RUSH = BooleanProperty.create("rush");
     /** How long the open crate stays before it is used up (the spin plus the time the result stays on screen). */
     public static final int OPEN_TICKS = CrateSpin.OPEN_TICKS;
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 13, 15);
@@ -58,7 +60,7 @@ public class CrateBlock extends HorizontalDirectionalBlock {
         super(properties);
         this.tier = tier;
         registerDefaultState(stateDefinition.any().setValue(FACING, net.minecraft.core.Direction.NORTH).setValue(OPEN, false)
-                .setValue(LOCKED, false));
+                .setValue(LOCKED, false).setValue(RUSH, false));
     }
 
     public String tier() {
@@ -72,13 +74,14 @@ public class CrateBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, OPEN, LOCKED);
+        builder.add(FACING, OPEN, LOCKED, RUSH);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
         return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite())
-                .setValue(LOCKED, Boolean.TRUE.equals(ctx.getItemInHand().get(ModDataComponents.LOCKED.get())));
+                .setValue(LOCKED, Boolean.TRUE.equals(ctx.getItemInHand().get(ModDataComponents.LOCKED.get())))
+                .setValue(RUSH, isRush(ctx.getItemInHand()));
     }
 
     @Override
@@ -103,13 +106,24 @@ public class CrateBlock extends HorizontalDirectionalBlock {
         return stack;
     }
 
+    /** The item of this crate with the Gold Rush mark when it has one. */
+    public static ItemStack stack(Item item, boolean locked, boolean rush) {
+        ItemStack stack = stack(item, locked);
+        if (rush) stack.set(ModDataComponents.FOUND_IN_RUSH.get(), true);
+        return stack;
+    }
+
+    public static boolean isRush(ItemStack stack) {
+        return Boolean.TRUE.equals(stack.get(ModDataComponents.FOUND_IN_RUSH.get()));
+    }
+
     public static boolean isLocked(ItemStack stack) {
         return Boolean.TRUE.equals(stack.get(ModDataComponents.LOCKED.get()));
     }
 
     @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
-        return stack(asItem(), state.getValue(LOCKED));
+        return stack(asItem(), state.getValue(LOCKED), state.getValue(RUSH));
     }
 
     @Override
@@ -188,7 +202,7 @@ public class CrateBlock extends HorizontalDirectionalBlock {
             return false;
         }
         CrateDefs.CrateTier def = CrateDefs.tier(crate.tier);
-        CrateRolls.Roll roll = def == null ? null : CrateRolls.roll(def, level.random);
+        CrateRolls.Roll roll = def == null ? null : CrateRolls.roll(def, level.random, state.getValue(RUSH));
         if (roll == null) {
             sp.displayClientMessage(Component.translatable("message.holeydigsite.crate.empty"), true);
             return false;
@@ -235,6 +249,9 @@ public class CrateBlock extends HorizontalDirectionalBlock {
         CrateDefs.CrateTier def = CrateDefs.tier(tier);
         if (isLocked(stack)) {
             tooltip.add(Component.translatable("tooltip.holeydigsite.crate.locked").withStyle(ChatFormatting.RED));
+        }
+        if (isRush(stack)) {
+            tooltip.add(Component.translatable("tooltip.holeydigsite.crate.rush").withStyle(ChatFormatting.GOLD));
         }
         if (def == null) return;
         if (def.old()) {

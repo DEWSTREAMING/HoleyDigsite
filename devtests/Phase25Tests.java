@@ -283,7 +283,7 @@ public class Phase25Tests {
                 check(h, r.panFindOneIn() == 0, "the old wooden crate is not found by panning any more");
             }
             if (r.tierId().equals("prospector_crate")) {
-                check(h, r.panFindOneIn() == 2000, "prospector crate pan find rate should be 2000");
+                check(h, r.panFindOneIn() == 1333, "prospector crate pan find rate should be 1333");
             }
         }
         h.succeed();

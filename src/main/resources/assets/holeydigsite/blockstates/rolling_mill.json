@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,water_powered=false,working=false": {
+      "model": "holeydigsite:block/rolling_mill"
+    },
+    "facing=north,water_powered=false,working=true": {
+      "model": "holeydigsite:block/rolling_mill_working"
+    },
+    "facing=north,water_powered=true,working=false": {
+      "model": "holeydigsite:block/rolling_mill"
+    },
+    "facing=north,water_powered=true,working=true": {
+      "model": "holeydigsite:block/rolling_mill_working"
+    },
+    "facing=east,water_powered=false,working=false": {
+      "model": "holeydigsite:block/rolling_mill",
+      "y": 90
+    },
+    "facing=east,water_powered=false,working=true": {
+      "model": "holeydigsite:block/rolling_mill_working",
+      "y": 90
+    },
+    "facing=east,water_powered=true,working=false": {
+      "model": "holeydigsite:block/rolling_mill",
+      "y": 90
+    },
+    "facing=east,water_powered=true,working=true": {
+      "model": "holeydigsite:block/rolling_mill_working",
+      "y": 90
+    },
+    "facing=south,water_powered=false,working=false": {
+      "model": "holeydigsite:block/rolling_mill",
+      "y": 180
+    },
+    "facing=south,water_powered=false,working=true": {
+      "model": "holeydigsite:block/rolling_mill_working",
+      "y": 180
+    },
+    "facing=south,water_powered=true,working=false": {
+      "model": "holeydigsite:block/rolling_mill",
+      "y": 180
+    },
+    "facing=south,water_powered=true,working=true": {
+      "model": "holeydigsite:block/rolling_mill_working",
+      "y": 180
+    },
+    "facing=west,water_powered=false,working=false": {
+      "model": "holeydigsite:block/rolling_mill",
+      "y": 270
+    },
+    "facing=west,water_powered=false,working=true": {
+      "model": "holeydigsite:block/rolling_mill_working",
+      "y": 270
+    },
+    "facing=west,water_powered=true,working=false": {
+      "model": "holeydigsite:block/rolling_mill",
+      "y": 270
+    },
+    "facing=west,water_powered=true,working=true": {
+      "model": "holeydigsite:block/rolling_mill_working",
+      "y": 270
+    }
+  }
+}

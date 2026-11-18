@@ -1,0 +1,12 @@
+{
+  "find_multiplier": 3,
+  "epic_multiplier": 2,
+  "legendary_multiplier": 2,
+  "first_crate_rolls": 720,
+  "random_length_minutes": 60,
+  "single_player": {
+    "gap_min_hours": 4,
+    "gap_max_hours": 6,
+    "length_minutes": 20
+  }
+}

@@ -48,7 +48,7 @@ public class SmithingAnvilRenderer implements BlockEntityRenderer<SmithingAnvilB
 
     @Override
     public void render(SmithingAnvilBlockEntity a, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (a.getLevel() == null || !FloatingText.near(a.getBlockPos(), FloatingText.ITEM_RANGE)) {
+        if (a.getLevel() == null || !FloatingText.near(a.getBlockPos(), FloatingText.itemRange())) {
             return;
         }
         Cached c = cache.get(a);

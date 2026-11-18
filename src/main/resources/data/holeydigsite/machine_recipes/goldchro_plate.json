@@ -1,0 +1,12 @@
+{
+  "machine": "holeydigsite:rolling_mill",
+  "ingredient": {
+    "item": "holeydigsite:goldchro_ingot",
+    "count": 1
+  },
+  "result": {
+    "item": "holeydigsite:goldchro_plate",
+    "count": 1
+  },
+  "ticks": 60
+}

@@ -472,6 +472,12 @@ public class CrucibleBlock extends BaseEntityBlock implements com.holeydigsite.t
     /** Bubbles over molten metal on a lit forge. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!com.holeydigsite.util.GraphicsConfig.particle(random)) {
+            return;
+        }
+        if (com.holeydigsite.util.GraphicsConfig.cinematic() && state.getValue(FILL) > 0 && state.getValue(HEATED)) {
+            com.holeydigsite.util.MachineFx.molten(level, pos, 0.8, random);
+        }
         if (state.getValue(HEATED) && state.getValue(FILL) > 0 && random.nextInt(3) == 0) {
             level.addParticle(ParticleTypes.SMOKE, pos.getX() + 0.3 + random.nextDouble() * 0.4,
                     pos.getY() + 0.75, pos.getZ() + 0.3 + random.nextDouble() * 0.4, 0, 0.02, 0);

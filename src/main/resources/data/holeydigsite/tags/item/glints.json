@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "#holeydigsite:panning_rare_finds",
+    "#holeydigsite:gems",
+    "#holeydigsite:event_metals",
+    "holeydigsite:goldchro_chunk_small",
+    "holeydigsite:goldchro_chunk_medium",
+    "holeydigsite:goldchro_chunk_large",
+    "holeydigsite:goldchro_ingot",
+    "holeydigsite:outback_gold_ingot"
+  ]
+}

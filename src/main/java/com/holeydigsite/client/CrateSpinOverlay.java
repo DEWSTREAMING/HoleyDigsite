@@ -160,6 +160,8 @@ public final class CrateSpinOverlay {
         g.fill(cx - half - 2, top - 2, cx + half + 2, bottom + 2, withAlpha(landed ? color : 0xFF6A5C44, alpha));
         g.fill(cx - half, top, cx + half, bottom, withAlpha(0xF0161210, alpha));
 
+        boolean grand = landed && com.holeydigsite.util.GraphicsConfig.cinematic() && (rarity.equals("epic") || rarity.equals("legendary"));
+        float landAge = Math.max(0F, age - CrateSpin.SPIN_TICKS + partial);
         g.enableScissor(cx - half, top, cx + half, bottom);
         int reach = half / slot + 2;
         int first = Math.max(0, (int) Math.floor(pos) - reach);
@@ -171,6 +173,9 @@ public final class CrateSpinOverlay {
             String r = i < rarities.size() ? rarities.get(i) : "common";
             int rc = rarityColor(r);
             boolean win = landed && i == resultIndex;
+            if (win && grand) {
+                rays(g, left + slot / 2, sTop + slot / 2, slot, rc & 0xFFFFFF, alpha * Mth.clamp(landAge / 6F, 0F, 1F), landAge);
+            }
             if (win) {
                 g.fill(left + 1, sTop, left + slot - 1, sTop + slot + barH, withAlpha(rc & 0xFFFFFF | 0x66000000, alpha));
             } else {
@@ -189,6 +194,10 @@ public final class CrateSpinOverlay {
             }
         }
         g.disableScissor();
+        if (grand && landAge < 30F) {
+            int wx = (int) Math.round(cx + (resultIndex - pos) * slot) + slot / 2;
+            sparks(g, wx, top + 3 + slot / 2, color & 0xFFFFFF, alpha, landAge, rarity.equals("legendary") ? 40 : 28);
+        }
 
         // marker: a line through the middle with a notch at each end
         g.pose().pushPose();
@@ -211,6 +220,35 @@ public final class CrateSpinOverlay {
             g.drawCenteredString(mc.font, Component.translatable("screen.holeydigsite.crate.skip"), cx, textY, withAlpha(0xFF9E9489, alpha));
         }
         g.pose().popPose();
+    }
+
+    /** Soft light rays turning behind the result. */
+    private static void rays(GuiGraphics g, int x, int y, int slot, int rgb, float alpha, float spin) {
+        int a = Mth.clamp((int) (0x90 * alpha), 0, 255) << 24;
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(spin * 2.5F));
+        for (int k = 0; k < 10; k++) {
+            g.pose().pushPose();
+            g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(k * 36F));
+            g.fillGradient(-3, -slot, 3, 0, rgb, a | rgb);
+            g.pose().popPose();
+        }
+        g.pose().popPose();
+    }
+
+    /** A burst of sparks flying out of the result and falling. */
+    private static void sparks(GuiGraphics g, int x, int y, int rgb, float alpha, float t, int count) {
+        float life = 1F - t / 30F;
+        int a = Mth.clamp((int) (255 * life * alpha), 0, 255) << 24;
+        for (int k = 0; k < count; k++) {
+            double ang = k * 2.39996;
+            double speed = 1.2 + (k % 5) * 0.55;
+            int sx = x + (int) (Math.cos(ang) * speed * t);
+            int sy = y + (int) (Math.sin(ang) * speed * t * 0.8 + 0.04 * t * t);
+            int size = k % 3 == 0 ? 3 : 2;
+            g.fill(sx, sy, sx + size, sy + size, a | (k % 2 == 0 ? rgb : 0xFFF0B0));
+        }
     }
 
     static int rarityColor(String rarity) {

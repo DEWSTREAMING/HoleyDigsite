@@ -77,9 +77,10 @@ HOME_ROWS = {   # row name -> items in slot order (None = empty display, kept fo
     'drills':   ['holeydigsite:mining_drill', 'holeydigsite:water_intake', 'holeydigsite:water_pipe', 'holeydigsite:sluice_box', 'holeydigsite:seed_screen',
                  'holeydigsite:flood_gate', 'holeydigsite:threshing_drum', 'holeydigsite:rope_machine', 'holeydigsite:sawmill'],
     'belts':    ['holeydigsite:clump_belt', 'holeydigsite:incline_belt', 'holeydigsite:filter_belt', 'holeydigsite:belt_splitter',
-                 'holeydigsite:gem_cutter', 'holeydigsite:down_incline_belt', 'holeydigsite:drop_chute'],
+                 'holeydigsite:gem_cutter', 'holeydigsite:down_incline_belt', 'holeydigsite:drop_chute',
+                 'holeydigsite:rolling_mill', 'holeydigsite:press'],
     'forge':    ['minecraft:lava_bucket', 'holeydigsite:lava_intake', 'holeydigsite:lava_pipe', 'holeydigsite:forge',
-                 'holeydigsite:crucible', 'holeydigsite:mold'],
+                 'holeydigsite:crucible', 'holeydigsite:mold', 'holeydigsite:assembler'],
     'crafting': ['minecraft:bread', 'holeydigsite:smithing_anvil', 'holeydigsite:crafting_forge', 'holeydigsite:blacksmith_hammer', 'holeydigsite:prospectors_ledger', 'holeydigsite:skin_bench'],
     'land':     ['holeydigsite:land_deed_deep_dig', 'holeydigsite:land_deed_gravel_flats', 'holeydigsite:land_deed_sand_dunes'],
     'crates':   ['holeydigsite:bolt_cutters', 'holeydigsite:scythe', 'holeydigsite:sprinkler'],
@@ -938,6 +939,11 @@ def build_store():
     # Phase 36: Hemp Seeds and Oak Sapling on Digging counter
     disp(14, 5, cx, 'digging')
     disp(16, 5, cx, 'digging')
+    # Rolling Mill and Press in the last two gaps of the Belts counter
+    disp(18, 12, cx, 'belts')
+    disp(20, 12, cx, 'belts')
+    # Assembler in a gap of the Forge counter (all counters with a free spot beside the Belts one are full)
+    disp(12, 15, cx, 'forge')
     # Contract Board on the west wall, right of the door (old worlds get it placed into air on load)
     L(6, FL + 2, 12, 'holeydigsite:contract_board{facing:east}')
     # World Leaderboard on the same wall, left of the door (old worlds get it the same way)

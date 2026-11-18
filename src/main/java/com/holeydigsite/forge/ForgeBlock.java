@@ -174,6 +174,9 @@ public class ForgeBlock extends Block implements WaterNetworkBlock {
     /** Embers drifting out of the front and a quiet crackle while lit. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!com.holeydigsite.util.GraphicsConfig.particle(random)) {
+            return;
+        }
         if (!state.getValue(LIT)) {
             return;
         }
@@ -187,6 +190,9 @@ public class ForgeBlock extends Block implements WaterNetworkBlock {
         level.addParticle(ParticleTypes.SMALL_FLAME, px, y, pz, facing.getStepX() * 0.01, 0.01, facing.getStepZ() * 0.01);
         if (random.nextInt(3) == 0) {
             level.addParticle(ParticleTypes.LAVA, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 0, 0, 0);
+        }
+        if (com.holeydigsite.util.GraphicsConfig.cinematic()) {
+            com.holeydigsite.util.MachineFx.forge(level, pos, false, random);
         }
         if (random.nextInt(8) == 0) {
             level.playLocalSound(pos, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 0.4F, 0.8F + random.nextFloat() * 0.3F, false);

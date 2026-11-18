@@ -7,10 +7,10 @@
     "epic": 4
   },
   "finds": {
-    "pan": 2000,
-    "sluice": 1440,
-    "drill": 1440,
-    "shovel": 3000
+    "pan": 1333,
+    "sluice": 960,
+    "drill": 960,
+    "shovel": 2000
   },
   "pools": {
     "common": [

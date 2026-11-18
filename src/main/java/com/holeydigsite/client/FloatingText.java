@@ -33,12 +33,19 @@ public final class FloatingText {
 
     /** Distance in blocks within which floating text can be drawn when looked at. */
     public static final double TEXT_RANGE = 8.0;
+    /** The label range now: longer in Cinematic. */
+    public static double textRange() {
+        return com.holeydigsite.util.GraphicsConfig.cinematic() ? TEXT_RANGE_CINEMATIC : TEXT_RANGE;
+    }
+    public static final double TEXT_RANGE_CINEMATIC = 12.0;
     /** Without looking at anything, the nearest text within this distance is shown. */
     public static final double NEAR_RANGE = 3.0;
     /** Looking at means the labelled thing is within this angle of the view direction. */
     public static final double LOOK_DEGREES = 10.0;
-    /** Distance within which the little items on pads or displays are drawn. */
-    public static final double ITEM_RANGE = 24.0;
+    /** Distance within which items on belts, pads and displays and moving machine parts are drawn (set by the graphics mode). */
+    public static double itemRange() {
+        return com.holeydigsite.util.GraphicsConfig.itemRange();
+    }
     /** Text scale for labels, where vanilla name tags use 0.025. */
     public static final float SMALL = 0.0125F;
     /** Distance between two stacked label lines at {@link #SMALL}, using a 9 px font line plus 1 px gap. */
@@ -56,6 +63,18 @@ public final class FloatingText {
     /** The block whose wheel is open: its label stays hidden so it does not show through the wheel. */
     private static BlockPos hidden;
     private static int emptyTicks;
+
+    /** Time the shown label last changed, for the Cinematic fade-in. */
+    private static long focusSince;
+    private static final long FADE_NANOS = 200_000_000L;
+
+    /** How visible a new label is, 0 to 1; always 1 outside Cinematic. */
+    private static float fadeIn() {
+        if (!com.holeydigsite.util.GraphicsConfig.cinematic()) {
+            return 1.0F;
+        }
+        return Math.clamp((System.nanoTime() - focusSince) / (float) FADE_NANOS, 0.0F, 1.0F);
+    }
 
     public static void hideAt(BlockPos pos) {
         hidden = pos == null ? null : pos.immutable();
@@ -76,7 +95,7 @@ public final class FloatingText {
      * {@code anchorY} is the height above the block's bottom of the thing being labelled.
      */
     public static boolean focused(BlockPos pos, double anchorY) {
-        if (!near(pos, TEXT_RANGE) || pos.equals(hidden)) {
+        if (!near(pos, textRange()) || pos.equals(hidden)) {
             return false;
         }
         CANDIDATES.putIfAbsent(pos.immutable(), new Vec3(pos.getX() + 0.5, pos.getY() + anchorY, pos.getZ() + 0.5));
@@ -123,7 +142,7 @@ public final class FloatingText {
             for (Map.Entry<BlockPos, Vec3> e : CANDIDATES.entrySet()) {
                 Vec3 to = e.getValue().subtract(eye);
                 double len = to.length();
-                if (len < 1.0E-4 || len > TEXT_RANGE) continue;
+                if (len < 1.0E-4 || len > textRange()) continue;
                 double cos = to.dot(look) / len;
                 if (cos > best) {
                     best = cos;
@@ -140,6 +159,9 @@ public final class FloatingText {
                     pick = e.getKey();
                 }
             }
+        }
+        if (pick != null && !pick.equals(focus)) {
+            focusSince = System.nanoTime();
         }
         focus = pick;
         CANDIDATES.clear();
@@ -164,10 +186,13 @@ public final class FloatingText {
         pose.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
         pose.scale(scale, -scale, scale);
         Matrix4f m = pose.last().pose();
-        int bg = (int) (mc.options.getBackgroundOpacity(0.25F) * 255.0F) << 24;
+        float fade = fadeIn();
+        int bg = (int) (mc.options.getBackgroundOpacity(0.25F) * 255.0F * fade) << 24;
         float w = left;
-        font.drawInBatch(text, w, 0, 553648127, false, m, buffers, Font.DisplayMode.SEE_THROUGH, bg, light);
-        font.drawInBatch(text, w, 0, -1, false, m, buffers, Font.DisplayMode.NORMAL, 0, light);
+        int see = fade >= 1.0F ? 553648127 : (Math.max(4, (int) (32 * fade)) << 24) | 0xFFFFFF;
+        int solid = fade >= 1.0F ? -1 : (Math.max(4, (int) (255 * fade)) << 24) | 0xFFFFFF;
+        font.drawInBatch(text, w, 0, see, false, m, buffers, Font.DisplayMode.SEE_THROUGH, bg, light);
+        font.drawInBatch(text, w, 0, solid, false, m, buffers, Font.DisplayMode.NORMAL, 0, light);
         pose.popPose();
     }
 
