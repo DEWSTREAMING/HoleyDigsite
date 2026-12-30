@@ -48,3 +48,4 @@ run-shots-shaders/
 run-shots-log.txt
 run-bench/
 run-yard/
+.claude/settings.local.json
